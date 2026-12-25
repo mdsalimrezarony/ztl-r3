@@ -77,7 +77,7 @@ const SIGN_WORDS: Record<string, string[]> = {
 const NAMED: [string, string[]][] = [["KP-02", ["blast", "ব্লাস্ট"]], ["KP-03", ["blight", "মড়ক", "morok"]], ["KP-04", ["planthopper", "কারেন্ট পোকা", "গাছফড়িং"]], ["KP-05", ["stem borer", "মাজরা", "majra"]], ["KP-01", ["fruit borer", "shoot borer"]], ["KP-10", ["armyworm", "আর্মিওয়ার্ম"]], ["KP-08", ["purple blotch"]], ["KP-11", ["aphid", "জাব পোকা"]], ["KP-12", ["bacterial wilt"]]];
 const TROUBLE = ["problem", "fall off", "falling", "dropping", "ঝরে", "jhore", "mara ja", "more ja", "unhealthy", "what is wrong", "dead", "disease", "sick", "dying", "damage", "infect", "attack", "insect", "pest", "রোগ", "সমস্যা", "মরে", "নষ্ট", "আক্রমণ", "rog", "somossa", "noshto"];
 const SELL = ["sell", "will buy", "who buys", "can i get for", "কত পাব", "kothay bech", "=sale", "selling", "buyer", "price", "market", "=haat", "বিক্রি", "বেচ", "ক্রেতা", "=দাম", "দামে", "বাজার", "হাটে", "bikri", "bechte", "bechbo", "=dam"];
-const PLANT = ["what to plant", "empty land", "land is empty", "fallow", "জমি খালি", "খালি জমি", "jomi khali", "khali jomi", "what should i plant", "should i plant", "want to plant", "can i plant", "to plant", "what to grow", "want to grow", "should i grow", "can i grow", "to grow", "which crop", "what crop", "best crop", "next crop", "next season", "=sow", "sowing", "কী চাষ", "কি চাষ", "কোন ফসল", "চাষ কর", "লাগাব", "লাগাতে", "বুনব", "বুনতে", "রোপণ কর", "chash", "lagabo", "bunbo", "kon foshol"];
+const PLANT = ["what to plant", "লাগাতে", "চাষ করতে কত", "chash korte koto", "empty land", "land is empty", "fallow", "জমি খালি", "খালি জমি", "jomi khali", "khali jomi", "what should i plant", "should i plant", "want to plant", "can i plant", "to plant", "what to grow", "want to grow", "should i grow", "can i grow", "to grow", "which crop", "what crop", "best crop", "next crop", "next season", "=sow", "sowing", "কী চাষ", "কি চাষ", "কোন ফসল", "চাষ কর", "লাগাব", "লাগাতে", "বুনব", "বুনতে", "রোপণ কর", "chash", "lagabo", "bunbo", "kon foshol"];
 const LOAN = ["loan", "borrow", "credit", "lend", "need money", "need cash", "ঋণ", "লোন", "ধার", "কর্জ", "টাকা দরকার", "টাকা লাগবে", "=rin", "taka dorkar", "taka lagbe"];
 const NOCHEM = ["chemical", "spray", "pesticide", "poison", "medicine", "বিষ", "কীটনাশক", "স্প্রে", "ওষুধ", "রাসায়নিক", "bish"];
 const DANGER = /\b(drank|swallowed|vomit\w*|unconscious|suicid\w*|kill (myself|himself|herself)|want to die|fainted|cannot breathe|cant breathe|convuls\w*|dizzy)\b|বিষ খেয়ে|বিষ খাই|বমি|অজ্ঞান|আত্মহত্যা|মরে যেতে চাই|শ্বাসকষ্ট|মাথা ঘুর|bish khe/;
@@ -88,7 +88,14 @@ export const MONTH_NAMES: T[] = [["January", "জানুয়ারি"], ["F
 const NUMW: [RegExp, string][] = ([["half a", ".5"], ["half", ".5"], ["one", "1"], ["two", "2"], ["three", "3"], ["four", "4"], ["five", "5"], ["six", "6"], ["seven", "7"], ["eight", "8"], ["ten", "10"], ["fifteen", "15"], ["twenty", "20"], ["আধা", ".5"], ["দেড়", "1.5"], ["আড়াই", "2.5"], ["এক", "1"], ["দুই", "2"], ["তিন", "3"], ["চার", "4"], ["পাঁচ", "5"], ["ছয়", "6"], ["সাত", "7"], ["আট", "8"], ["দশ", "10"], ["বিশ", "20"], ["পঞ্চাশ", "50"], ["ek", "1"], ["dui", "2"], ["tin", "3"], ["char", "4"], ["pach", "5"], ["dosh", "10"]] as const).map(([w, d]) => [new RegExp(`(^| )${w.normalize("NFC")}(?= )`, "g"), `$1${d}`]);
 
 /* ---------- 1. Listener (Shrota): plain text to fields ---------- */
-export interface ListenerOut { fields: Fields; flags: Flag[]; danger: boolean; held: string | null; otherPerson: boolean; crops: CropId[]; named: string | null; text: string }
+/** Someone swallowed or breathed in a farm chemical, in any word order we could think of. When unsure, stop and show help. */
+const POISON = [
+  "(কীটনাশক|বিষ|ওষুধ|ঔষধ|ফুরাডান)(টা|টি)? ?(\\S+ )?(খেয়ে|খেয়েছে|খাইছে|খাইসে|খেয়েছি|গিলে|গিলেছে)", "(খেয়ে|গিলে) \\S+ (কীটনাশক|বিষ)",
+  "(ate|drunk|drink|drinks|drinking|swallow\\w*|inhal\\w*|breathed) (\\w+ ){0,3}(pesticide|insecticide|poison|spray|chemical|furadan)", "(kitnashok|bish|poison) (\\w+ )?(khe|khai|kheye)",
+  "(spray|pesticide|insecticide|poison|chemical|কীটনাশক|বিষ|স্প্রে|ওষুধ)( \\S+){0,4} (my eyes?|his eyes?|her eyes?|eyes|চোখে)", "(feel|feels|feeling|felt) (very |so )?(sick|ill|unwell) (\\w+ ){0,3}(spray\\w*|pesticide)", "(spray\\w*|pesticide) (\\w+ ){0,4}(headache|feel\\w* (sick|ill))",
+].map((r) => new RegExp(r.normalize("NFC")));
+const ANIMAL = /\b(rats?|mouse|mice|birds?|monkeys?|squirrels?|parrots?)\b|ইঁদুর|পাখি|বানর/;
+export interface ListenerOut { fields: Fields; flags: Flag[]; danger: boolean; animal: boolean; held: string | null; otherPerson: boolean; crops: CropId[]; named: string | null; text: string }
 export function redact(text: string): { text: string; hidden: boolean } {
   const out = text.replace(/[+]?[\d০-৯](?:[\d০-৯]|[ -](?=[\d০-৯])){9,}/g, "••••••");
   return { text: out, hidden: out !== text };
@@ -111,7 +118,7 @@ export function listener(raw: string): ListenerOut {
   if (signs.includes("tiny") && /ছোট পোকা|জাব|insects/.test(x) && signs.includes("worms") && !/worm|caterpillar|কীড়|লেদা/.test(x)) signs.splice(signs.indexOf("worms"), 1);
   if (signs.includes("hopper") && signs.includes("worms") && !/worm|caterpillar/.test(x)) signs.splice(signs.indexOf("worms"), 1);
   const named = NAMED.find(([, a]) => find(x, a).hit)?.[0] ?? null;
-  const trouble = find(x, TROUBLE).hit, sell = find(x, SELL), loan = find(x, LOAN), plant = find(x, PLANT);
+  const trouble = find(x, TROUBLE).hit, sell = find(x, SELL), loan = /কত টাকা|koto taka|how much money|how much does/.test(x) ? { hit: false } : find(x, LOAN), plant = find(x, PLANT);
   const chem = find(x, NOCHEM);
   let need: Need | null = null;
   if (signs.length || named) need = "problem"; else if (loan.hit) need = "loan"; else if (plant.hit) need = "plant"; else if (sell.hit) need = "sell"; else if (trouble) need = "problem";
@@ -125,7 +132,7 @@ export function listener(raw: string): ListenerOut {
   if (la) { const f = /bigha|বিঘা/.test(la.u) ? 33 : /katha|কাঠা/.test(la.u) ? 1.65 : /acre|একর/.test(la.u) ? 100 : /hectare|হেক্টর/.test(la.u) ? 247 : 1; landDec = Math.round(la.n * f * 10) / 10; if (!(landDec > 0 && landDec <= 2500)) { landDec = null; bad(t("land size", "জমির মাপ")); } }
   let qtyKg: number | null = null;
   const q = pick(/(-?\d*\.?\d+) ?(kg|kilo|কেজি|maund|mound|=?mon\b|mond|মণ|মন|ton|টন|quintal)/);
-  if (q && !/(tk|taka|টাকা|৳) ?(per |a |প্রতি )?$/.test(x.slice(0, q.i))) { const f = /maund|mound|mon|মণ|মন/.test(q.u) ? 40 : /ton|টন/.test(q.u) ? 1000 : /quintal/.test(q.u) ? 100 : 1; qtyKg = Math.round(q.n * f); if (!(qtyKg > 0 && qtyKg <= 100000)) { qtyKg = null; bad(t("amount of crop", "ফসলের পরিমাণ")); } }
+  if (q && !/(tk|taka|টাকা|৳) ?(per |a |প্রতি )?$/.test(x.slice(0, q.i))) { const f = /maund|mound|mon|মণ|মন/.test(q.u) ? 40 : /ton|টন/.test(q.u) ? 1000 : /quintal/.test(q.u) ? 100 : 1; const sack = x.match(/(\d{1,4}) ?(?:টা |টি )?(?:bags?|sacks?|বস্তা|bosta)/) ?? x.match(/(?:বস্তা|bosta) ?(\d{1,4})/); qtyKg = Math.round(q.n * f * (sack && f === 1 ? +sack[1] : 1)); if (!(qtyKg > 0 && qtyKg <= 100000)) { qtyKg = null; bad(t("amount of crop", "ফসলের পরিমাণ")); } }
   let days: number | null = null;
   const dre = /(-?\d+) ?(days?|দিন\S*|din\b|weeks?|সপ্তাহ\S*|months?|মাস\S*)( ago| old| before| আগে| ধরে| age\b)?/g;
   for (const m of x.matchAll(dre)) { if (m[3] || /(for|last|past|planted|since|গত) $/.test(x.slice(0, m.index))) continue; const f = /week|সপ্তাহ/.test(m[2]) ? 7 : /month|মাস/.test(m[2]) ? 30 : 1; days = +m[1] * f; if (!(days >= 0 && days <= 365)) { days = null; bad(t("number of days", "দিনের সংখ্যা")); } break; }
@@ -144,7 +151,7 @@ export function listener(raw: string): ListenerOut {
   const heldW = HELD.find((h) => x.includes(h.normalize("NFC"))) ?? null;
   if (heldW) flags.push({ level: "block", rule: "KR-03", t: t(`You named "${heldW}". It is on our do-not-use list. Do not spray it. An officer must check this request.`, `আপনি "${heldW}" লিখেছেন। এটি নিষেধ তালিকায় আছে। স্প্রে করবেন না। কর্মকর্তা আগে দেখবেন।`) });
   return {
-    text: red.text, crops: found, named, danger: DANGER.test(x), held: heldW, otherPerson: find(x, PERSON).hit, flags,
+    text: red.text, crops: found, named, danger: DANGER.test(x) || POISON.some((r) => r.test(x)), animal: ANIMAL.test(x) && !find(x, SIGN_WORDS.worms).hit && !named, held: heldW, otherPerson: find(x, PERSON).hit, flags,
     fields: { need, crop: found[0] ?? null, otherCrop: other, signs, landDec, qtyKg, days, district: Object.keys(DISTRICTS).find((d) => find(x, DISTRICTS[d].alias).hit) ?? null, money, month: mo, many: many ? true : few ? false : null, noChem: chem.neg && !chem.hit, cheap: /\b(cheap|cheapest|low cost|little money|poor)\b|কম খরচ|সস্তা|kom khoroch/.test(x), near: /\b(near|nearby|close by|nearest)\b|কাছে|কাছাকাছি|kache/.test(x), fast: /\b(urgent|urgently|quick|quickly|asap|immediately|cash today)\b|জরুরি|তাড়াতাড়ি|এখনই|নগদ/.test(x), sellToo: sell.hit },
   };
 }
@@ -336,6 +343,7 @@ export function run(raw: string, ctx: Ctx): Result {
   if (!f.need && !f.crop) return mk({ ...base, message: t("Not sure what you need. Name the crop and say what you see, or what you want to do.", "কী দরকার বুঝতে পারিনি। ফসলের নাম লিখুন, আর কী দেখছেন বা কী করতে চান বলুন।"), outcome: "notsure" });
   if (!f.need) return mk({ ...base, outcome: "ask", ask: { field: "need", q: t("What do you need for this crop?", "এই ফসলের জন্য কী দরকার?") }, message: t("One quick question.", "একটি ছোট প্রশ্ন।") });
   if ((f.need === "problem" || f.need === "sell") && !f.crop) return mk({ ...base, outcome: "ask", ask: { field: "crop", q: t("Which crop is it?", "কোন ফসল?") }, message: t("One quick question.", "একটি ছোট প্রশ্ন।") });
+  if (f.need === "problem" && l.animal) return mk({ ...base, outcome: "notsure", message: t("Not sure. Our records cover insects, disease, water and soil, not animals such as rats or birds. An officer can help.", "নিশ্চিত নই। আমাদের তথ্য পোকা, রোগ, পানি ও মাটি নিয়ে, ইঁদুর বা পাখি নিয়ে নয়। কর্মকর্তা সাহায্য করতে পারেন।") });
   if (f.need === "problem" && !f.signs.length && !l.named) return mk({ ...base, outcome: "ask", ask: { field: "signs", q: t("What do you see on the plant?", "গাছে কী দেখছেন?") }, message: t("One quick question.", "একটি ছোট প্রশ্ন।") });
   if (f.need === "loan" && !f.money) { f.money = land || (P && P.landDec) ? r10((land || P!.landDec) * crop(f.crop ?? P?.crop ?? "rice").costPerDec) : 20000; missing.push(t("Loan amount", "ঋণের পরিমাণ")); say("money", t("Money", "টাকা"), tk(f.money), "assumed"); }
 
