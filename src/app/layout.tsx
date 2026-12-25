@@ -1,0 +1,26 @@
+import type { Metadata, Viewport } from "next";
+import { Baloo_Da_2, Hind_Siliguri } from "next/font/google";
+import "./globals.css";
+import { AppProvider } from "@/lib/store";
+import { Shell } from "@/components/shell";
+
+const hind = Hind_Siliguri({ variable: "--font-hind", subsets: ["latin", "bengali"], weight: ["400", "500", "600", "700"], display: "swap" });
+const baloo = Baloo_Da_2({ variable: "--font-baloo", subsets: ["latin", "bengali"], weight: ["600", "700", "800"], display: "swap" });
+
+export const metadata: Metadata = {
+  title: { default: "KhetHaat | From crop problem to taka in hand", template: "%s | KhetHaat" },
+  description: "Tell KhetHaat what is happening in your field. It shows which choice leaves the most taka in your hand, and an extension officer checks it first.",
+};
+export const viewport: Viewport = { themeColor: "#3d1a3a", width: "device-width", initialScale: 1 };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${hind.variable} ${baloo.variable} antialiased`}>
+      <body className="min-h-dvh flex flex-col">
+        <AppProvider>
+          <Shell>{children}</Shell>
+        </AppProvider>
+      </body>
+    </html>
+  );
+}
