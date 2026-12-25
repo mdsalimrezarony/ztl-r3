@@ -22,6 +22,7 @@ export function OptionList({ res, need, picked, onPick, name, allowLocked }: { r
                 </span>
                 <span className="mt-1 block h-2 rounded-full bg-line/60"><span className={`block h-2 rounded-full ${lock ? "bg-soft/50" : need === "loan" ? "bg-chilli/70" : "bg-paddy"}`} style={{ width: `${(Math.abs(o.net) / max) * 100}%` }} /></span>
                 <span className="mt-1 block text-[16px] text-soft">{X(o.how)}</span>
+                {!lock && o.factors.filter((f) => !f.k && f.pts < 0).map((f, j) => <span key={j} className="mt-1 block text-[15px] font-semibold text-chilli">{X(f.t)}</span>)}
                 {o.memory && <span className="mt-1 block text-[15px] font-semibold text-brinjal2">{X(o.memory)}</span>}
                 {lock && <span className="mt-1 flex gap-1.5 font-semibold text-chilli"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true" className="mt-0.5 shrink-0"><path d="M4 9V6a5 5 0 0110 0v3" fill="none" stroke="currentColor" strokeWidth="2.4" /><rect x="1.5" y="9" width="15" height="12" rx="2" fill="currentColor" /></svg><span>{L("Locked. ", "বন্ধ। ")}{X(o.blocked!)}</span></span>}
               </span>

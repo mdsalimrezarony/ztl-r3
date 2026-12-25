@@ -176,6 +176,8 @@ export function book(f: Fields, named: string | null): BookOut {
 function headline(u: Option[], need: Need | null): T {
   const top = u[0], rich = u.reduce((a, b) => (b.net > a.net ? b : a));
   if (rich.net <= top.net) return need === "loan" ? t("The best fit also costs you the least.", "যেটি সবচেয়ে মানানসই, তার খরচও সবচেয়ে কম।") : t("The best fit also leaves the most in your hand.", "যেটি সবচেয়ে মানানসই, তাতেই হাতে সবচেয়ে বেশি থাকে।");
+  const snag = rich.factors.find((x) => !x.k && x.pts < 0);
+  if (snag) { const d = tk(Math.abs(rich.net - top.net)); return need === "loan" ? t(`“${rich.title.en}” costs ${d.en} less, but: ${snag.t.en[0].toLowerCase() + snag.t.en.slice(1)}.`, `“${rich.title.bn}” নিলে ${d.bn} কম খরচ, তবে: ${snag.t.bn}।`) : t(`“${rich.title.en}” would leave ${d.en} more, but: ${snag.t.en[0].toLowerCase() + snag.t.en.slice(1)}.`, `“${rich.title.bn}” নিলে ${d.bn} বেশি থাকত, তবে: ${snag.t.bn}।`); }
   const pt = (o: Option, k: string) => o.factors.find((x) => x.k === k)?.pts ?? 0;
   const why = (["safety", "speed", "ease"] as const).map((k) => ({ k, d: pt(top, k) - pt(rich, k) })).sort((a, b) => b.d - a.d)[0];
   const W = { safety: t("is safer", "বেশি নিরাপদ"), speed: t("is quicker", "দ্রুত হয়"), ease: t("is easier", "সহজ") }, w = why.d > 0 ? W[why.k] : t("fits what you told us better", "আপনার কথার সঙ্গে বেশি মেলে"), d = rich.net - top.net;
