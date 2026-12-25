@@ -301,6 +301,25 @@ export function warnNear(s0: State, reqId: string, now: string): Out {
   log(s, now, "Warned nearby farmers", o.req.id, `${o.name.en} in ${d.en}`, "0 told", `${o.near.length} told`);
   return { s, ok: true, msg: t(`${o.near.length} ${o.near.length === 1 ? "farmer" : "farmers"} warned. The reporting farmer's name was not shared.`, `${bnDigits(String(o.near.length))} জন কৃষককে সতর্ক করা হয়েছে। যিনি জানিয়েছেন তাঁর নাম বলা হয়নি।`) };
 }
+export function postWant(s0: State, c: CropId, kg: number, price: number, now: string): Out {
+  if (s0.role !== "buyer") return bad(s0, "Only a buyer can post this.", "শুধু ক্রেতা এটি জানাতে পারেন।");
+  const b = BUYERS.find((x) => x.userId === s0.userId)!, C = crop(c), usual = MARKETS.reduce((a, m) => a + priceHistory(c, m)[7], 0) / MARKETS.length;
+  if (!b.crops.includes(c)) return bad(s0, "This buyer does not buy that crop.", "এই ক্রেতা ওই ফসল কেনেন না।");
+  if (!(kg >= 20 && kg <= 20000)) return bad(s0, "Enter an amount from 20 to 20,000 kg.", "২০ থেকে ২০,০০০ কেজির মধ্যে লিখুন।");
+  if (!(price > 0 && price < 2000)) return bad(s0, "Enter the price for one kg, for example 32.", "এক কেজির দাম লিখুন, যেমন ৩২।");
+  if (price < usual * 0.6) return bad(s0, `This is far below the usual Tk ${Math.round(usual)}. Farmers would lose money. Offer at least Tk ${Math.ceil(usual * 0.6)}.`, `সাধারণ দর ৳${bnDigits(String(Math.round(usual)))}, এটি অনেক কম। অন্তত ৳${bnDigits(String(Math.ceil(usual * 0.6)))} দিন।`);
+  if (s0.wants?.some((w) => w.open && w.userId === s0.userId && w.crop === c)) return bad(s0, "You already asked for this crop. Close the old one first.", "এই ফসল আগেই চেয়েছেন। আগেরটি বন্ধ করুন।");
+  const s = copy(s0), id = nid(s, "W"), to = s.profiles.filter((f) => f.crop === c);
+  s.wants = [{ id, userId: s.userId, buyerId: b.id, crop: c, kg, price, at: now, open: true }, ...(s.wants ?? [])];
+  for (const f of to) tell(s, now, "farmer", f.userId, t(`${b.name.en} wants ${kg} kg of ${C.name.en.toLowerCase()} at Tk ${price} per kg.`, `${b.name.bn} ${bnDigits(String(kg))} কেজি ${C.name.bn} চান, কেজি ৳${bnDigits(String(price))}।`), "/app?ask=" + encodeURIComponent(`I want to sell my ${C.name.en.toLowerCase()}`));
+  log(s, now, "Asked for a crop", id, `${b.name.en}, ${kg} kg of ${C.name.en}`, "-", `Tk ${price} per kg`);
+  return { s, ok: true, id, msg: to.length ? t(`Posted. ${to.length} ${to.length === 1 ? "farmer" : "farmers"} growing this crop ${to.length === 1 ? "was" : "were"} told.`, `জানানো হয়েছে। এই ফসলের ${bnDigits(String(to.length))} জন কৃষক খবর পেয়েছেন।`) : t("Posted. No farmer here grows this crop yet.", "জানানো হয়েছে। এই ফসলের কৃষক এখনও নেই।") };
+}
+export function closeWant(s0: State, id: string, now: string): Out {
+  const s = copy(s0), w = s.wants?.find((x) => x.id === id && x.open && x.userId === s.userId); if (!w) return bad(s0, "This is already closed.", "এটি আগেই বন্ধ।");
+  w.open = false; log(s, now, "Closed a crop request", id, "Buyer no longer needs it", "open", "closed");
+  return { s, ok: true, msg: t("Closed. Farmers no longer see it.", "বন্ধ হয়েছে। কৃষকেরা আর দেখবেন না।") };
+}
 export function readiness(s: State, uid: string): { have: string[]; pct: number; best: string | null } {
   const have = s.papers[uid] ?? [], all = ["nid", "land", "costs", "sale", "phone", "group"], w: Record<string, number> = { nid: 25, land: 15, costs: 20, sale: 15, phone: 15, group: 10 };
   return { have, pct: all.filter((p) => have.includes(p)).reduce((a, p) => a + w[p], 0), best: LOANS.find((l) => l.papers.every((p) => have.includes(p)))?.id ?? null };
@@ -314,7 +333,7 @@ export function parse(raw: string | null): { state: State | null; broken: boolea
   try {
     const s = JSON.parse(raw) as State;
     const lists: (keyof State)[] = ["users", "profiles", "reqs", "deals", "costs", "tasks", "drafts", "prefs", "notes", "audit", "reports"];
-    if (s.v !== 1 || !lists.every((k) => Array.isArray(s[k])) || !s.rules?.weights || !s.papers || !s.farmerId || !s.users.some((u) => u.id === s.userId) || !s.reqs.every((r) => r.id && r.status in NEXT && r.result?.options)) return { state: null, broken: true };
+    if (s.v !== 1 || !lists.every((k) => Array.isArray(s[k])) || !s.rules?.weights || (s.wants !== undefined && !Array.isArray(s.wants)) || !s.papers || !s.farmerId || !s.users.some((u) => u.id === s.userId) || !s.reqs.every((r) => r.id && r.status in NEXT && r.result?.options)) return { state: null, broken: true };
     return { state: s, broken: false };
   } catch { return { state: null, broken: true }; }
 }

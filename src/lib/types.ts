@@ -54,10 +54,12 @@ export interface Audit { id: string; at: string; actor: string; role: Role | "sy
 export interface PriceReport { id: string; userId: string; crop: CropId; marketId: string; price: number; at: string; odd: boolean }
 export interface Weights { money: number; safety: number; speed: number; ease: number }
 export interface Rules { weights: Weights; loanHold: number; minConfidence: number; blockUnsafe: boolean }
+/** What a buyer is looking for. Farmers growing the crop are told. */
+export interface Want { id: string; userId: string; buyerId: string; crop: CropId; kg: number; price: number; at: string; open: boolean }
 export interface State {
   v: 1; seq: number; lang: Lang; role: Role; userId: string; farmerId: string; memoryOn: boolean;
   users: User[]; profiles: FarmProfile[]; reqs: Req[]; deals: Deal[]; costs: Cost[]; tasks: Task[]; drafts: Draft[]; prefs: Pref[];
-  notes: Note[]; audit: Audit[]; reports: PriceReport[]; rules: Rules; papers: Record<string, string[]>;
+  notes: Note[]; audit: Audit[]; reports: PriceReport[]; rules: Rules; papers: Record<string, string[]>; wants?: Want[];
 }
 export const NEXT: Record<Status, Status[]> = {
   waiting: ["approved", "rejected", "needs_info", "withdrawn"],

@@ -1,5 +1,5 @@
 import { DEFAULT_RULES, run } from "./agents";
-import { addCost, ctxFor, dealAct, decide, finish, submit, writeDraft, withdraw, type Out, taskDone } from "./core";
+import { addCost, ctxFor, dealAct, decide, finish, submit, writeDraft, withdraw, type Out, taskDone, postWant } from "./core";
 import type { Cost, CropId, Role, State, T } from "./types";
 const t = (en: string, bn: string): T => ({ en, bn });
 export const SEED_NOW = "2026-12-25T03:00:00.000Z";
@@ -48,6 +48,8 @@ export function seed(): State {
   as("farmer", "U-01"); go(writeDraft(s, id, "en", at(2.9))); go(taskDone(s, s.tasks.filter((k) => k.userId === "U-01").sort((a, b) => (a.date < b.date ? -1 : 1))[0].id, at(2)));
   id = ask("U-02", "Potato leaves have dark wet patches and some rot, 66 decimal", at(2.4)); officer(id, "approve", at(2.2), "Fog is forecast. Start tomorrow morning.", undefined);
   id = ask("U-02", "I want to sell 2 ton potato from Rangpur", at(2)); officer(id, "approve", at(1.8)); buyer(s.deals[0].buyerId === "KB-06" ? "U-26" : s.users.find((u) => u.role === "buyer")!.id, id, "accepted", at(1.5));
+  id = ask("U-35", "I want to sell 250 kg brinjal this week", at(1.4)); officer(id, "approve", at(1.2));
+  as("buyer", "U-21"); go(postWant(s, "tomato", 400, 30, at(1.15)));
   id = ask("U-06", "Need 150000 taka loan for maize", at(1.1));
   id = ask("U-04", "বোরো ধানের গোড়ায় ফড়িং আর পাতা শুকিয়ে যাচ্ছে", at(0.8));
   id = ask("U-05", "The dealer gave me furadan for worms in chilli, holes in fruit", at(0.5));

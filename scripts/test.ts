@@ -36,6 +36,8 @@ for (const q of ["My tomato leaves have dark wet patches", "My brinjal has holes
 /* map */
 { const st = structuredClone(seed()); st.role = "officer"; st.userId = "U-11"; const all = K.outbreaks(st), o = all.find((x) => x.near.length)!; ok("problems on the map", all.length > 2 && !!o);
   const w = K.warnNear(st, o.req.id, NOW); ok("warning tells and logs", w.ok && w.s.notes.length === st.notes.length + o.near.length && w.s.audit[0].action === "Warned nearby farmers"); ok("no second warning", !K.warnNear(w.s, o.req.id, NOW).ok); ok("farmer cannot warn", !K.warnNear({ ...st, role: "farmer" }, o.req.id, NOW).ok); }
+/* buyer needs */
+{ const st = structuredClone(seed()); st.role = "buyer"; st.userId = "U-21"; st.wants = []; const a = K.postWant(st, "brinjal", 500, 38, NOW); ok("need posted, farmers told, logged", a.ok && a.s.notes.length === st.notes.length + 2 && a.s.audit[0].action === "Asked for a crop"); ok("low price refused", !K.postWant(st, "brinjal", 500, 5, NOW).ok); ok("same need twice refused", !K.postWant(a.s, "brinjal", 500, 38, NOW).ok); ok("bad amount refused", !K.postWant(st, "brinjal", -1, 38, NOW).ok); ok("need closed", K.closeWant(a.s, a.id!, NOW).s.wants![0].open === false); ok("farmer cannot post", !K.postWant({ ...st, role: "farmer" }, "brinjal", 500, 38, NOW).ok); }
 /* store */
 const st = new Set(s.reqs.map((r) => r.status)); ok("all statuses seeded", st.size === 7, [...st].join()); ok("25+ records", s.reqs.length + s.costs.length + s.deals.length + s.tasks.length >= 25);
 let c = K.enter(s, "farmer", NOW, "U-03").s; const txt = "Tomato has holes and worms"; const res = run(txt, K.ctxFor(c, "U-03", NOW));
