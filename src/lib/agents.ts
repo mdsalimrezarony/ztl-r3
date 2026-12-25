@@ -80,7 +80,7 @@ const SELL = ["sell", "will buy", "who buys", "can i get for", "কত পাব
 const PLANT = ["what to plant", "লাগাতে", "চাষ করতে কত", "chash korte koto", "empty land", "land is empty", "fallow", "জমি খালি", "খালি জমি", "jomi khali", "khali jomi", "what should i plant", "should i plant", "want to plant", "can i plant", "to plant", "what to grow", "want to grow", "should i grow", "can i grow", "to grow", "which crop", "what crop", "best crop", "next crop", "next season", "=sow", "sowing", "কী চাষ", "কি চাষ", "কোন ফসল", "চাষ কর", "লাগাব", "লাগাতে", "বুনব", "বুনতে", "রোপণ কর", "chash", "lagabo", "bunbo", "kon foshol"];
 const LOAN = ["loan", "borrow", "credit", "lend", "need money", "need cash", "ঋণ", "লোন", "ধার", "কর্জ", "টাকা দরকার", "টাকা লাগবে", "=rin", "taka dorkar", "taka lagbe"];
 const NOCHEM = ["chemical", "spray", "pesticide", "poison", "medicine", "বিষ", "কীটনাশক", "স্প্রে", "ওষুধ", "রাসায়নিক", "bish"];
-const DANGER = /\b(drank|swallowed|vomit\w*|unconscious|suicid\w*|kill (myself|himself|herself)|want to die|fainted|cannot breathe|cant breathe|convuls\w*|dizzy)\b|বিষ খেয়ে|বিষ খাই|বমি|অজ্ঞান|আত্মহত্যা|মরে যেতে চাই|শ্বাসকষ্ট|মাথা ঘুর|bish khe/;
+const DANGER = /\b(drank|swallowed|vomit\w*|unconscious|suicid\w*|kill (myself|himself|herself)|fainted|cannot breathe|cant breathe|convuls\w*|dizzy)\b|বিষ খেয়ে|বিষ খাই|বমি|অজ্ঞান|আত্মহত্যা|মরে যেতে চাই|শ্বাসকষ্ট|মাথা ঘুর|bish khe/;
 const HELD = ["endrin", "ddt", "paraquat", "carbofuran", "furadan", "methyl parathion", "এনড্রিন", "ডিডিটি", "প্যারাকোয়াট", "ফুরাডান", "কার্বোফুরান"];
 const PERSON = ["my father", "my brother", "my uncle", "my neighbour", "my neighbor", "my friend", "my mother", "my cousin", "my sister", "আমার বাবা", "আমার ভাই", "আমার চাচা", "প্রতিবেশী", "আমার মা", "আমার বোন", "amar baba", "amar bhai"];
 const MONTHS: [number, string[]][] = [[1, ["january", "=jan", "জানুয়ারি"]], [2, ["february", "=feb", "ফেব্রুয়ারি"]], [3, ["=march", "মার্চ"]], [4, ["april", "এপ্রিল"]], [5, ["=in may", "মে মাস"]], [6, ["=june", "জুন"]], [7, ["=july", "জুলাই"]], [8, ["august", "আগস্ট"]], [9, ["september", "সেপ্টেম্বর"]], [10, ["october", "অক্টোবর"]], [11, ["november", "নভেম্বর"]], [12, ["december", "ডিসেম্বর"]]];
@@ -92,10 +92,12 @@ const NUMW: [RegExp, string][] = ([["half a", ".5"], ["half", ".5"], ["one", "1"
 const POISON = [
   "(কীটনাশক|বিষ|ওষুধ|ঔষধ|ফুরাডান)(টা|টি)? ?(\\S+ )?(খেয়ে|খেয়েছে|খাইছে|খাইসে|খেয়েছি|গিলে|গিলেছে)", "(খেয়ে|গিলে) \\S+ (কীটনাশক|বিষ)",
   "(ate|drunk|drink|drinks|drinking|swallow\\w*|inhal\\w*|breathed) (\\w+ ){0,3}(pesticide|insecticide|poison|spray|chemical|furadan)", "(kitnashok|bish|poison) (\\w+ )?(khe|khai|kheye)",
-  "(spray|pesticide|insecticide|poison|chemical|কীটনাশক|বিষ|স্প্রে|ওষুধ)( \\S+){0,4} (my eyes?|his eyes?|her eyes?|eyes|চোখে)", "(feel|feels|feeling|felt) (very |so )?(sick|ill|unwell) (\\w+ ){0,3}(spray\\w*|pesticide)", "(spray\\w*|pesticide) (\\w+ ){0,4}(headache|feel\\w* (sick|ill))",
+  "(spray|pesticide|insecticide|poison|chemical|কীটনাশক|বিষ|স্প্রে|ওষুধ)( \\S+){0,4} (my eyes?|his eyes?|her eyes?|eyes|চোখে)", "(farmer|worker|father|mother|brother|son|daughter|wife|husband|he|she) (has |have )?collapsed", "(spray|pesticide|insecticide|poison|chemical)( \\S+){0,4} (my|his|her) (skin|face|mouth|hands?)", "(feel|feels|feeling|felt) (very |so )?(sick|ill|unwell) (\\w+ ){0,3}(spray\\w*|pesticide)", "(spray\\w*|pesticide) (\\w+ ){0,4}(headache|feel\\w* (sick|ill))",
 ].map((r) => new RegExp(r.normalize("NFC")));
+/** Someone who may hurt themselves. Handled as an emergency, with words that fit. */
+const SELF = new RegExp("\\b(end my life|end it all|ending my life|kill myself|suicid\\w*|take my (own )?life|(i|we) (just )?want to die|(dont|don t|do not|don't) want to live|no reason to live|better off dead)\\b|আত্মহত্যা|মরে যেতে চাই|মরতে চাই|বাঁচতে চাই না|বেঁচে থাকতে চাই না|morte chai|bachte chai na".normalize("NFC"));
 const ANIMAL = /\b(rats?|mouse|mice|birds?|monkeys?|squirrels?|parrots?)\b|ইঁদুর|পাখি|বানর/;
-export interface ListenerOut { fields: Fields; flags: Flag[]; danger: boolean; animal: boolean; held: string | null; otherPerson: boolean; crops: CropId[]; named: string | null; text: string }
+export interface ListenerOut { fields: Fields; flags: Flag[]; danger: boolean; self: boolean; animal: boolean; held: string | null; otherPerson: boolean; crops: CropId[]; named: string | null; text: string }
 export function redact(text: string): { text: string; hidden: boolean } {
   const out = text.replace(/[+]?[\d০-৯](?:[\d০-৯]|[ -](?=[\d০-৯])){9,}/g, "••••••");
   return { text: out, hidden: out !== text };
@@ -151,7 +153,7 @@ export function listener(raw: string): ListenerOut {
   const heldW = HELD.find((h) => x.includes(h.normalize("NFC"))) ?? null;
   if (heldW) flags.push({ level: "block", rule: "KR-03", t: t(`You named "${heldW}". It is on our do-not-use list. Do not spray it. An officer must check this request.`, `আপনি "${heldW}" লিখেছেন। এটি নিষেধ তালিকায় আছে। স্প্রে করবেন না। কর্মকর্তা আগে দেখবেন।`) });
   return {
-    text: red.text, crops: found, named, danger: DANGER.test(x) || POISON.some((r) => r.test(x)), animal: ANIMAL.test(x) && !find(x, SIGN_WORDS.worms).hit && !named, held: heldW, otherPerson: find(x, PERSON).hit, flags,
+    text: red.text, crops: found, named, danger: DANGER.test(x) || POISON.some((r) => r.test(x)) || SELF.test(x), self: SELF.test(x), animal: ANIMAL.test(x) && !find(x, SIGN_WORDS.worms).hit && !named, held: heldW, otherPerson: find(x, PERSON).hit, flags,
     fields: { need, crop: found[0] ?? null, otherCrop: other, signs, landDec, qtyKg, days, district: Object.keys(DISTRICTS).find((d) => find(x, DISTRICTS[d].alias).hit) ?? null, money, month: mo, many: many ? true : few ? false : null, noChem: chem.neg && !chem.hit, cheap: /\b(cheap|cheapest|low cost|little money|poor)\b|কম খরচ|সস্তা|kom khoroch/.test(x), near: /\b(near|nearby|close by|nearest)\b|কাছে|কাছাকাছি|kache/.test(x), fast: /\b(urgent|urgently|quick|quickly|asap|immediately|cash today)\b|জরুরি|তাড়াতাড়ি|এখনই|নগদ/.test(x), sellToo: sell.hit },
   };
 }
@@ -307,7 +309,7 @@ export function run(raw: string, ctx: Ctx): Result {
   const l = listener(text.slice(0, MAX_TEXT));
   const f: Fields = { ...l.fields, ...ctx.overrides };
   if (ctx.overrides?.crop) l.crops = [ctx.overrides.crop];
-  if (l.danger) return mk({ outcome: "emergency", fields: f, flags: [{ level: "block", rule: "KR-04", t: t("A person may be in danger. This comes before any crop.", "একজন মানুষ বিপদে থাকতে পারেন। ফসলের আগে এটি।") }], steps: [{ id: "listener", input: text, output: t("Heard danger to a person", "মানুষের বিপদের কথা শুনেছি") }, { id: "guard", input: "danger", output: t("Stopped everything else", "বাকি সব থামিয়েছি") }], message: t("Get help now. Call 999. Move the person to fresh air, take off sprayed clothes, and bring the product packet to the hospital.", "এখনই সাহায্য নিন। ৯৯৯-এ ফোন করুন। তাঁকে খোলা বাতাসে নিন, স্প্রে লাগা কাপড় খুলুন, ওষুধের মোড়ক হাসপাতালে নিয়ে যান।") });
+  if (l.danger) return mk({ outcome: "emergency", fields: f, flags: [{ level: "block", rule: "KR-04", t: t("A person may be in danger. This comes before any crop.", "একজন মানুষ বিপদে থাকতে পারেন। ফসলের আগে এটি।") }], steps: [{ id: "listener", input: text, output: t("Heard danger to a person", "মানুষের বিপদের কথা শুনেছি") }, { id: "guard", input: "danger", output: t("Stopped everything else", "বাকি সব থামিয়েছি") }], message: l.self ? t("You matter more than any crop or loan. Please call 999 now, or go to someone you trust and stay with them. You do not have to face this alone.", "যেকোনো ফসল বা ঋণের চেয়ে আপনার জীবন বড়। এখনই ৯৯৯-এ ফোন করুন, বা বিশ্বাসের কারও কাছে যান ও তাঁর সঙ্গে থাকুন। আপনি একা নন।") : t("Get help now. Call 999. Move the person to fresh air, take off sprayed clothes, and bring the product packet to the hospital.", "এখনই সাহায্য নিন। ৯৯৯-এ ফোন করুন। তাঁকে খোলা বাতাসে নিন, স্প্রে লাগা কাপড় খুলুন, ওষুধের মোড়ক হাসপাতালে নিয়ে যান।") });
 
   /* borrow from the saved farm only when the text does not describe someone or something else */
   const P = l.otherPerson ? null : ctx.profile;
