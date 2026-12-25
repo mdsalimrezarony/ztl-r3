@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/lib/store";
 import { MAIN, MORE } from "@/lib/routes";
 import { Bell } from "@/components/bell";
+import { Toasts } from "@/components/ui";
 
 export function Logo() {
   return (
@@ -19,7 +20,7 @@ export function Logo() {
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  const { L, lang, setLang } = useApp();
+  const { L, lang, setLang, broken, reset } = useApp();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -76,10 +77,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
           )}
         </div>
       </header>
+      {broken && <p role="alert" className="bg-chilli2 px-4 py-2 text-center text-chilli">{L("Your saved data could not be read, so we loaded the demo data again.", "জমা তথ্য পড়া যায়নি, তাই ডেমো তথ্য আবার আনা হয়েছে।")}</p>}
       <main id="main" className={deck ? "flex flex-1 flex-col" : "mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-6 sm:px-5 sm:pt-9"}>{children}</main>
       <footer className="noprint border-t border-line bg-white">
         <div className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:grid-cols-4">
-          <p className="text-[15px] text-soft">{L("KhetHaat is a demo. People, prices and buyers are fictional, and the AI is simulated in your browser.", "খেতহাট একটি ডেমো। মানুষ, দাম ও ক্রেতা কাল্পনিক, আর এআই আপনার ব্রাউজারে অনুকরণ করা।")}</p>
+          <div className="text-[15px] text-soft">{L("KhetHaat is a demo. People, prices and buyers are fictional, and the AI is simulated in your browser.", "খেতহাট একটি ডেমো। মানুষ, দাম ও ক্রেতা কাল্পনিক, আর এআই আপনার ব্রাউজারে অনুকরণ করা।")}<button onClick={reset} className="mt-2 block min-h-11 font-semibold text-brinjal underline">{L("Reset demo data", "ডেমো তথ্য আবার শুরু")}</button></div>
           {MORE.map((g) => (
             <div key={g.en}><p className="font-semibold">{L(g.en, g.bn)}</p>
               {g.items.map((r) => <Link key={r.href} href={r.href} className="flex min-h-9 items-center text-[15px] text-soft hover:underline">{L(r.en, r.bn)}</Link>)}
@@ -87,6 +89,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           ))}
         </div>
       </footer>
+      <Toasts />
     </>
   );
 }
