@@ -1,5 +1,5 @@
 import { bnDigits, clean, DEFAULT_RULES, MAX_TEXT, num, redact, run, tk, type Ctx } from "./agents";
-import { BUYERS, crop, CROPS, DISTRICTS, LOANS, MARKETS, priceHistory, TREATS } from "./kb";
+import { BUYERS, crop, CROPS, DISTRICTS, LOANS, MARKETS, priceHistory, TREATS, km } from "./kb";
 import { NEXT, type Audit, type Cost, type CropId, type Deal, type DealStatus, type FarmProfile, type Fields, type Option, type PrefKey, type Req, type Result, type Role, type Rules, type State, type Status, type T, type User } from "./types";
 
 const t = (en: string, bn: string): T => ({ en, bn });
@@ -281,6 +281,25 @@ export function alerts(s: State, now: string): Alert[] {
   for (const p of s.profiles) { const spent = s.costs.filter((c) => c.userId === p.userId && c.crop === p.crop && c.kind !== "sale").reduce((a, b) => a + b.tk, 0), plan = p.landDec * crop(p.crop).costPerDec; if (spent > plan) out.push({ id: "over-" + p.userId, level: "mid", t: t(`${user(s, p.userId)!.name.en} has spent more than usual on ${crop(p.crop).name.en.toLowerCase()}`, `${user(s, p.userId)!.name.bn} ${crop(p.crop).name.bn}-এ স্বাভাবিকের চেয়ে বেশি খরচ করেছেন`), why: t(`Spent ${tk(spent).en}. Usual for this land is ${tk(plan).en}.`, `খরচ ${tk(spent).bn}। এই জমিতে সাধারণত ${tk(plan).bn}।`), href: "/app?tab=costs" }); }
   for (const k of s.tasks) if (k.kind === "safety" && !k.done && k.date > now) out.push({ id: "safe-" + k.id, level: "mid", t: t(`${user(s, k.userId)?.name.en}: do not sell sprayed crop before ${k.date.slice(0, 10)}`, `${user(s, k.userId)?.name.bn}: ${bnDigits(k.date.slice(0, 10))}-এর আগে স্প্রে করা ফসল বেচবেন না`), why: t(`Waiting days from ${k.reqId} are not over.`, `${k.reqId}-এর অপেক্ষার দিন শেষ হয়নি।`), href: "/app?tab=calendar" });
   return out;
+}
+/* ---- problems on the map, and warnings to farmers nearby ---- */
+export interface Outbreak { req: Req; problem: string; name: T; district: string; urgent: boolean; near: { userId: string; km: number }[]; warned: boolean }
+const NEAR_KM = 150;
+export function outbreaks(s: State): Outbreak[] {
+  return s.reqs.filter((r) => r.need === "problem" && r.result.diagnosis[0] && ["waiting", "on_hold", "needs_info", "approved"].includes(r.status)).flatMap((r) => {
+    const p = r.result.diagnosis[0], district = r.result.fields.district ?? profileOf(s, r.userId)?.district; if (!district || !DISTRICTS[district]) return [];
+    const near = s.profiles.filter((f) => f.userId !== r.userId && f.crop === r.crop && DISTRICTS[f.district]).map((f) => ({ userId: f.userId, km: km(district, f.district) })).filter((x) => x.km <= NEAR_KM).sort((a, b) => a.km - b.km);
+    return [{ req: r, problem: p.id, name: p.name, district, urgent: r.urgent, near, warned: s.audit.some((a) => a.action === "Warned nearby farmers" && a.target === r.id) }];
+  }).sort((a, b) => Number(b.urgent) - Number(a.urgent) || b.near.length - a.near.length);
+}
+export function warnNear(s0: State, reqId: string, now: string): Out {
+  if (s0.role !== "officer") return bad(s0, "Only an officer can send a warning.", "শুধু কর্মকর্তা সতর্কবার্তা পাঠাতে পারেন।");
+  const o = outbreaks(s0).find((x) => x.req.id === reqId); if (!o || !o.near.length) return bad(s0, "There is no farmer nearby to warn.", "কাছে সতর্ক করার মতো কৃষক নেই।");
+  if (o.warned) return bad(s0, "This warning was already sent.", "এই সতর্কবার্তা আগেই পাঠানো হয়েছে।");
+  const s = copy(s0), c = crop(o.req.crop!).name, d = DISTRICTS[o.district].name;
+  for (const f of o.near) tell(s, now, "farmer", f.userId, t(`Check your ${c.en.toLowerCase()}. A farmer in ${d.en} reported signs of ${o.name.en.toLowerCase()}.`, `আপনার ${c.bn} দেখে নিন। ${d.bn}-এর এক কৃষক ${o.name.bn}-এর লক্ষণ জানিয়েছেন।`), "/app?ask=" + encodeURIComponent(`I want to check my ${c.en.toLowerCase()} for ${o.name.en.toLowerCase()}`));
+  log(s, now, "Warned nearby farmers", o.req.id, `${o.name.en} in ${d.en}`, "0 told", `${o.near.length} told`);
+  return { s, ok: true, msg: t(`${o.near.length} ${o.near.length === 1 ? "farmer" : "farmers"} warned. The reporting farmer's name was not shared.`, `${bnDigits(String(o.near.length))} জন কৃষককে সতর্ক করা হয়েছে। যিনি জানিয়েছেন তাঁর নাম বলা হয়নি।`) };
 }
 export function readiness(s: State, uid: string): { have: string[]; pct: number; best: string | null } {
   const have = s.papers[uid] ?? [], all = ["nid", "land", "costs", "sale", "phone", "group"], w: Record<string, number> = { nid: 25, land: 15, costs: 20, sale: 15, phone: 15, group: 10 };

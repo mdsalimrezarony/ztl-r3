@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { ProblemMap } from "./map";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { download, useApp, useRole } from "@/lib/store";
@@ -76,9 +77,12 @@ function Detail({ r }: { r: Req }) {
   );
 }
 function Alerts() {
-  const { s, now, X, L, act } = useApp(); void act; const A = alerts(s, now);
+  const { s, now, X, L } = useApp(); const A = alerts(s, now);
+  return <><ProblemMap /><h2 className="mb-3 text-2xl">{L("What needs a look", "যা দেখা দরকার")}</h2>{List()}</>;
+  function List() {
   if (!A.length) return <Empty t={L("Nothing unusual right now.", "এখন অস্বাভাবিক কিছু নেই।")} />;
   return <ul className="divide-y divide-line border-y border-line bg-white">{A.map((a) => <li key={a.id} className={`grid gap-x-4 border-l-6 px-4 py-3 sm:grid-cols-[1fr_auto] ${a.level === "high" ? "border-chilli" : "border-mustard"}`}><div><strong>{X(a.t)}</strong><p><span className="text-soft">{L("Why: ", "কেন: ")}</span>{X(a.why)}</p></div><Link href={a.href} className="flex min-h-11 items-center font-semibold text-brinjal underline">{a.href.startsWith("/admin") ? L("Open request", "অনুরোধ খুলুন") : L("See in farmer view", "কৃষকের পাতায় দেখুন")}</Link></li>)}</ul>;
+}
 }
 type Row = { id: string; kind: string; name: string; detail: string; status?: Status; href?: string };
 function Records() {

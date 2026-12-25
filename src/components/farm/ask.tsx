@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useApp } from "@/lib/store";
 import { ctxFor, ownFarm, profileOf, submit, withdraw } from "@/lib/core";
 import { AGENTS, MAX_TEXT, NEEDS, run } from "@/lib/agents";
@@ -30,9 +30,11 @@ export function Ask({ start }: { start?: string | null }) {
   const [sent, setSent] = useState<string | null>(null);
   const [firstTop, setFirstTop] = useState("");
   const [mic, setMic] = useState(""); const [pic, setPic] = useState(""); const [picErr, setPicErr] = useState("");
-  const out = useRef<HTMLDivElement>(null);
+  const out = useRef<HTMLDivElement>(null), area = useRef<HTMLTextAreaElement>(null);
   const me = s.users.find((u) => u.id === s.userId), prof = profileOf(s, s.userId);
 
+  /* Keep words typed before the page finished loading. */
+  useLayoutEffect(() => { const v = area.current?.value; if (v) setText(v); }, []);
   useEffect(() => { if (!ready) return; if (start) setText(start); else { try { setText((v) => v || localStorage.getItem(DKEY) || ""); } catch { /* blocked */ } } }, [ready, start]);
   const type = (v: string) => { setText(v); setErr(""); try { localStorage.setItem(DKEY, v); } catch { /* blocked */ } };
   const think = (over: Partial<Fields>, animate: boolean, body = text) => {
@@ -78,7 +80,7 @@ export function Ask({ start }: { start?: string | null }) {
       <div className="grid gap-5 lg:grid-cols-[1fr_17rem]">
         <form onSubmit={(e) => { e.preventDefault(); think({}, true); }}>
           <label htmlFor="ask" className="head block text-2xl">{L("What is happening in your field?", "আপনার জমিতে কী হচ্ছে?")}</label>
-          <textarea id="ask" rows={3} value={text} onChange={(e) => type(e.target.value)} aria-invalid={!!err} aria-describedby="askh" placeholder={L("Example: my potato leaves have dark wet patches", "যেমন: আমার আলুর পাতায় কালচে ভেজা দাগ")} className={`mt-2 w-full rounded-lg border-2 bg-white p-3 text-lg ${err ? "border-chilli" : "border-brinjal"}`} />
+          <textarea ref={area} id="ask" rows={3} value={text} onChange={(e) => type(e.target.value)} aria-invalid={!!err} aria-describedby="askh" placeholder={L("Example: my potato leaves have dark wet patches", "যেমন: আমার আলুর পাতায় কালচে ভেজা দাগ")} className={`mt-2 w-full rounded-lg border-2 bg-white p-3 text-lg ${err ? "border-chilli" : "border-brinjal"}`} />
           <p id="askh" role={err ? "alert" : undefined} className={`text-[15px] ${err ? "font-semibold text-chilli" : "text-soft"}`}>{err || L("English, Bangla or both. Say the crop and what you see or want.", "ইংরেজি, বাংলা বা দুটোই। ফসলের নাম আর কী দেখছেন বা চান, লিখুন।")}{text.length > MAX_TEXT - 100 && ` (${n(text.length)}/${n(MAX_TEXT)})`}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="submit" className="min-h-12 w-full rounded-lg bg-brinjal px-6 text-lg font-bold text-white hover:bg-brinjal2 sm:w-auto">{L("Show my choices", "আমার পথগুলো দেখান")}</button>

@@ -11,6 +11,8 @@ export function seed(): State {
     ["U-03", "Shefali Rani", "শেফালী রানী", "jashore", "tomato", 15, ["nid", "group"]], ["U-04", "Kader Ali", "কাদের আলী", "rajshahi", "rice", 99, ["nid", "land"]],
     ["U-05", "Mina Begum", "মিনা বেগম", "cumilla", "chilli", 12, ["nid", "phone", "group"]], ["U-06", "Sujon Barman", "সুজন বর্মন", "dinajpur", "maize", 80, ["nid"]],
     ["U-07", "Anwara Bibi", "আনোয়ারা বিবি", "faridpur", "onion", 33, ["nid", "phone"]], ["U-08", "Tapan Das", "তপন দাস", "tangail", "mustard", 50, ["nid", "land", "phone"]],
+    ["U-31", "Bilkis Ara", "বিলকিস আরা", "dinajpur", "potato", 40, ["nid"]], ["U-32", "Haru Mondol", "হারু মন্ডল", "bogura", "potato", 25, ["nid", "phone"]], ["U-33", "Rokeya Parvin", "রোকেয়া পারভীন", "pabna", "rice", 60, ["nid", "group"]],
+    ["U-34", "Nimai Sarkar", "নিমাই সরকার", "bogura", "rice", 45, ["nid"]], ["U-35", "Salma Akter", "সালমা আক্তার", "rajshahi", "brinjal", 18, ["phone"]], ["U-36", "Dulal Sheikh", "দুলাল শেখ", "manikganj", "onion", 30, ["nid", "land"]],
   ];
   let s: State = {
     v: 1, seq: 0, lang: "en", role: "farmer", userId: "U-01", farmerId: "U-01", memoryOn: true, reqs: [], deals: [], costs: [], tasks: [], drafts: [], prefs: [], notes: [], audit: [], reports: [], rules: structuredClone(DEFAULT_RULES),
@@ -20,7 +22,7 @@ export function seed(): State {
       { id: "U-12", name: t("Habib Rahman", "হাবিব রহমান"), role: "officer", district: "rangpur", about: t("Extension officer", "কৃষি সম্প্রসারণ কর্মকর্তা"), createdAt: at(60) },
       ...([["U-21", "Shobuj Fresh Foods", "সবুজ ফ্রেশ ফুডস", "bogura"], ["U-22", "Nodi Rice Mill", "নদী রাইস মিল", "bogura"], ["U-23", "Dhaka Kitchen Supply", "ঢাকা কিচেন সাপ্লাই", "dhaka"], ["U-24", "Golden Seed Oil Mill", "গোল্ডেন সরিষা তেল মিল", "tangail"], ["U-25", "Dokkhin Agro Traders", "দক্ষিণ এগ্রো ট্রেডার্স", "jashore"], ["U-26", "Uttor Cold Store", "উত্তর হিমাগার", "rangpur"], ["U-27", "Purbo Basket Co-op", "পূর্ব বাস্কেট সমবায়", "cumilla"]] as const).map(([id, en, bn, d]) => ({ id, name: t(en, bn), role: "buyer" as Role, district: d, about: t("Demo buyer", "ডেমো ক্রেতা"), createdAt: at(50) })),
     ],
-    profiles: F.map(([id, , , d, c, l], i) => ({ id: `F-0${i + 1}`, userId: id, crop: c, landDec: l, district: d, own: true, createdAt: at(40) })),
+    profiles: F.map(([id, , , d, c, l], i) => ({ id: `F-${String(i + 1).padStart(2, "0")}`, userId: id, crop: c, landDec: l, district: d, own: true, createdAt: at(40) })),
     papers: Object.fromEntries(F.map(([id, , , , , , p]) => [id, p])),
   };
   const as = (role: Role, uid: string) => { s.role = role; s.userId = uid; };
