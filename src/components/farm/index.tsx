@@ -1,6 +1,6 @@
 "use client";
 import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useApp, useRole } from "@/lib/store";
 import { Tabs } from "@/components/ui";
 import { Ask } from "./ask";
@@ -15,8 +15,15 @@ function Inner({ tab, ask }: { tab: string; ask?: string | null }) {
   const cur = T.some((x) => x.id === tab) ? tab : "ask";
   return <><Tabs items={T} value={cur} base="/app" />{cur === "ask" && <Ask start={ask} key={ask ?? "a"} />}<div key={s.userId}>{cur === "requests" && <Requests />}{cur === "calendar" && <Calendar />}{cur === "costs" && <Costs />}{cur === "prices" && <Prices />}{cur === "loan" && <LoanTab />}{cur === "messages" && <Messages />}{cur === "memory" && <Memory />}</div></>;
 }
-function Live() { const q = useSearchParams(); return <Inner tab={q.get("ask") ? "ask" : q.get("tab") ?? "ask"} ask={q.get("ask")} />; }
+/** Reads the address without replacing the page, so words typed while it loads are kept. */
+function Address({ onChange }: { onChange: (tab: string, ask: string | null) => void }) {
+  const q = useSearchParams(), ask = q.get("ask"), tab = ask ? "ask" : q.get("tab") ?? "ask";
+  useEffect(() => onChange(tab, ask), [tab, ask, onChange]);
+  return null;
+}
 export function FarmApp() {
   const { L } = useApp(); useRole("farmer");
-  return <><h1 className="text-3xl">{L("My farm", "আমার খামার")}</h1><Suspense fallback={<Inner tab="ask" />}><Live /></Suspense></>;
+  const [at, setAt] = useState<{ tab: string; ask: string | null }>({ tab: "ask", ask: null });
+  const go = useCallback((tab: string, ask: string | null) => setAt((o) => (o.tab === tab && o.ask === ask ? o : { tab, ask })), []);
+  return <><h1 className="text-3xl">{L("My farm", "আমার খামার")}</h1><Suspense fallback={null}><Address onChange={go} /></Suspense><Inner tab={at.tab} ask={at.ask} /></>;
 }
