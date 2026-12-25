@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { early } from "@/lib/early";
 import { useApp } from "@/lib/store";
 import { ALL } from "@/lib/routes";
 import { DEFAULT_RULES, run } from "@/lib/agents";
@@ -11,10 +12,10 @@ import { Demo, LinkBtn } from "@/components/ui";
 const DEMO = run("My brinjal has holes and worms on 20 decimal, sell in 5 days", { profile: null, prefs: [], rules: DEFAULT_RULES, now: SEED_NOW, papers: [] });
 
 export function Home() {
-  const { L, X, n } = useApp(); const r = useRouter(); const [v, setV] = useState(""); const [p, setP] = useState(DEMO.options[0].id); const box = useRef<HTMLInputElement>(null);
-  useLayoutEffect(() => { const x = box.current?.value; if (x) setV(x); }, []);
+  const { L, X, n } = useApp(); const r = useRouter(); const [v, setV] = useState(""); const [p, setP] = useState(DEMO.options[0].id);
+  useEffect(() => { const x = early("q"); if (x) setV(x); }, []);
   const o = DEMO.options.find((x) => x.id === p)!; const ex = L("My brinjal has holes and worms. I want to sell in 5 days.", "আমার বেগুনে ছিদ্র আর পোকা। ৫ দিনের মধ্যে বিক্রি করতে চাই।");
-  const STEPS: [string, string][] = [["Tap “Start with the example”. A brinjal problem is already typed in.", "“উদাহরণ দিয়ে শুরু” চাপুন। বেগুনের সমস্যা আগেই লেখা আছে।"], ["Press “Show my choices” and compare them on the scale.", "“আমার পথগুলো দেখান” চাপুন, পাল্লায় তুলনা করুন।"], ["Send your choice, then open it as the officer.", "পছন্দ পাঠান, তারপর কর্মকর্তা হিসেবে খুলুন।"], ["Approve it. The farmer is told and the log is written.", "অনুমোদন দিন। কৃষক খবর পাবেন, খাতায় লেখা হবে।"]];
+  const STEPS: [string, string][] = [["Tap “Start with the example”. A brinjal problem is already typed in.", "“উদাহরণ দিয়ে শুরু” চাপুন। বেগুনের সমস্যা আগেই লেখা আছে।"], ["Compare the choices on the scale. Tap one to see it move.", "পাল্লায় পথগুলো তুলনা করুন। একটিতে চাপলে পাল্লা নড়বে।"], ["Send your choice, then open it as the officer.", "পছন্দ পাঠান, তারপর কর্মকর্তা হিসেবে খুলুন।"], ["Approve it. The farmer is told and the log is written.", "অনুমোদন দিন। কৃষক খবর পাবেন, খাতায় লেখা হবে।"]];
   return (
     <div>
       <section className="grid items-center gap-8 lg:grid-cols-[1.1fr_1fr]">
@@ -23,7 +24,7 @@ export function Home() {
           <p className="mt-3 max-w-xl text-xl">{L("Say what is happening in your field. KhetHaat shows which safe choice leaves the most money with you, and an extension officer checks it before you act.", "জমিতে কী হচ্ছে বলুন। কোন নিরাপদ পথে আপনার হাতে সবচেয়ে বেশি টাকা থাকে, খেতহাট দেখায়। কাজের আগে কৃষি কর্মকর্তা যাচাই করেন।")}</p>
           <form className="mt-5 flex max-w-xl flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); r.push("/app?ask=" + encodeURIComponent(v.trim() || ex)); }}>
             <label htmlFor="q" className="sr-only">{L("What is happening in your field?", "আপনার জমিতে কী হচ্ছে?")}</label>
-            <input ref={box} id="q" maxLength={600} value={v} onChange={(e) => setV(e.target.value)} placeholder={L("My brinjal has holes and worms…", "আমার বেগুনে ছিদ্র আর পোকা…")} className="min-h-14 min-w-0 flex-1 rounded-lg border-2 border-brinjal bg-white px-4 text-lg" />
+            <input id="q" maxLength={600} value={v} onChange={(e) => setV(e.target.value)} placeholder={L("My brinjal has holes and worms…", "আমার বেগুনে ছিদ্র আর পোকা…")} className="min-h-14 min-w-0 flex-1 rounded-lg border-2 border-brinjal bg-white px-4 text-lg" />
             <button type="submit" className="min-h-14 rounded-lg bg-brinjal px-6 text-lg font-bold text-white hover:bg-brinjal2">{L("Ask now", "জিজ্ঞাসা করুন")}</button>
           </form>
           <p className="mt-2 text-[15px] text-soft">{L("Free, no login. English or Bangla.", "বিনা খরচে, লগইন ছাড়া। ইংরেজি বা বাংলা।")}</p>

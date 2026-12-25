@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { early } from "@/lib/early";
 import { useApp } from "@/lib/store";
 import { ctxFor, ownFarm, profileOf, submit, withdraw } from "@/lib/core";
 import { AGENTS, MAX_TEXT, NEEDS, run } from "@/lib/agents";
@@ -30,11 +31,14 @@ export function Ask({ start }: { start?: string | null }) {
   const [sent, setSent] = useState<string | null>(null);
   const [firstTop, setFirstTop] = useState("");
   const [mic, setMic] = useState(""); const [pic, setPic] = useState(""); const [picErr, setPicErr] = useState("");
-  const out = useRef<HTMLDivElement>(null), area = useRef<HTMLTextAreaElement>(null);
+  const out = useRef<HTMLDivElement>(null);
   const me = s.users.find((u) => u.id === s.userId), prof = profileOf(s, s.userId);
 
   /* Keep words typed before the page finished loading. */
-  useLayoutEffect(() => { const v = area.current?.value; if (v) setText(v); }, []);
+  useEffect(() => { if (!ready) return; const v = early("ask"); if (v) type(v); }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* A link that carries a sentence shows its choices at once. */
+  const auto = useRef(false), timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  useEffect(() => { if (ready && start && s.role === "farmer" && !auto.current) { auto.current = true; think({}, true, start); } }); 
   useEffect(() => { if (!ready) return; if (start) setText(start); else { try { setText((v) => v || localStorage.getItem(DKEY) || ""); } catch { /* blocked */ } } }, [ready, start]);
   const type = (v: string) => { setText(v); setErr(""); try { localStorage.setItem(DKEY, v); } catch { /* blocked */ } };
   const think = (over: Partial<Fields>, animate: boolean, body = text) => {
@@ -44,9 +48,11 @@ export function Ask({ start }: { start?: string | null }) {
     const r = run(body, ctxFor(s, s.userId, new Date().toISOString(), over));
     const top = r.options.find((o) => !o.blocked)?.id ?? "";
     setRes(r); setPicked(top); if (animate) { setFirstTop(top); }
+    if (timer.current) clearInterval(timer.current);
     const quick = !animate || matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (quick) { setShown(9); return; }
-    setShown(1); let i = 1; const h = setInterval(() => { i++; setShown(i); if (i > r.steps.length) clearInterval(h); }, 380);
+    if (timer.current) clearInterval(timer.current);
+    setShown(1); let i = 1; const h = setInterval(() => { i++; setShown(i); if (i > r.steps.length) clearInterval(h); }, 380); timer.current = h;
     setTimeout(() => out.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   };
   const talk = () => {
@@ -80,7 +86,7 @@ export function Ask({ start }: { start?: string | null }) {
       <div className="grid gap-5 lg:grid-cols-[1fr_17rem]">
         <form onSubmit={(e) => { e.preventDefault(); think({}, true); }}>
           <label htmlFor="ask" className="head block text-2xl">{L("What is happening in your field?", "আপনার জমিতে কী হচ্ছে?")}</label>
-          <textarea ref={area} id="ask" rows={3} value={text} onChange={(e) => type(e.target.value)} aria-invalid={!!err} aria-describedby="askh" placeholder={L("Example: my potato leaves have dark wet patches", "যেমন: আমার আলুর পাতায় কালচে ভেজা দাগ")} className={`mt-2 w-full rounded-lg border-2 bg-white p-3 text-lg ${err ? "border-chilli" : "border-brinjal"}`} />
+          <textarea id="ask" rows={3} value={text} onChange={(e) => type(e.target.value)} aria-invalid={!!err} aria-describedby="askh" placeholder={L("Example: my potato leaves have dark wet patches", "যেমন: আমার আলুর পাতায় কালচে ভেজা দাগ")} className={`mt-2 w-full rounded-lg border-2 bg-white p-3 text-lg ${err ? "border-chilli" : "border-brinjal"}`} />
           <p id="askh" role={err ? "alert" : undefined} className={`text-[15px] ${err ? "font-semibold text-chilli" : "text-soft"}`}>{err || L("English, Bangla or both. Say the crop and what you see or want.", "ইংরেজি, বাংলা বা দুটোই। ফসলের নাম আর কী দেখছেন বা চান, লিখুন।")}{text.length > MAX_TEXT - 100 && ` (${n(text.length)}/${n(MAX_TEXT)})`}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="submit" className="min-h-12 w-full rounded-lg bg-brinjal px-6 text-lg font-bold text-white hover:bg-brinjal2 sm:w-auto">{L("Show my choices", "আমার পথগুলো দেখান")}</button>
@@ -115,8 +121,8 @@ export function Ask({ start }: { start?: string | null }) {
                       {res.diagnosis[0] && <div><p className="text-soft">{L("This looks like", "মনে হচ্ছে")}</p><h2>{X(res.diagnosis[0].name)}</h2><p className="mt-1">{X(res.diagnosis[0].about)}</p>{res.diagnosis.length > 1 && <p className="mt-1 text-[15px] text-soft">{L("Less likely: ", "কম সম্ভাবনা: ")}{res.diagnosis.slice(1).map((d) => X(d.name)).join(", ")}</p>}</div>}
                       <Flags res={res} />
                       <h2 className="text-xl">{X(res.message)}</h2>
-                      <OptionList res={res} need={need} picked={picked} onPick={setPicked} name="opt" />
                       {!sent && need === "problem" && photo}
+                      <OptionList res={res} need={need} picked={picked} onPick={setPicked} name="opt" />
                       {sent ? <Sent id={sent} /> : (
                         <div className="sticky bottom-0 z-10 -mx-4 border-t border-line bg-mist px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:px-0">
                           <Btn t="go" className="min-h-12 w-full text-lg sm:w-auto" disabled={!opt} onClick={send}>{L("Send my choice to the officer", "আমার পছন্দ কর্মকর্তাকে পাঠান")}</Btn>

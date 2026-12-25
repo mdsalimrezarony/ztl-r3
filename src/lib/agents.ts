@@ -172,6 +172,15 @@ export function book(f: Fields, named: string | null): BookOut {
 }
 
 /* ---------- 3. Weigher (Koyal): score and rank ---------- */
+/** Says plainly when the best fit is not the choice with the most money, and why. */
+function headline(u: Option[], need: Need | null): T {
+  const top = u[0], rich = u.reduce((a, b) => (b.net > a.net ? b : a));
+  if (rich.net <= top.net) return need === "loan" ? t("The best fit also costs you the least.", "যেটি সবচেয়ে মানানসই, তার খরচও সবচেয়ে কম।") : t("The best fit also leaves the most in your hand.", "যেটি সবচেয়ে মানানসই, তাতেই হাতে সবচেয়ে বেশি থাকে।");
+  const pt = (o: Option, k: string) => o.factors.find((x) => x.k === k)?.pts ?? 0;
+  const why = (["safety", "speed", "ease"] as const).map((k) => ({ k, d: pt(top, k) - pt(rich, k) })).sort((a, b) => b.d - a.d)[0];
+  const W = { safety: t("is safer", "বেশি নিরাপদ"), speed: t("is quicker", "দ্রুত হয়"), ease: t("is easier", "সহজ") }, w = why.d > 0 ? W[why.k] : t("fits what you told us better", "আপনার কথার সঙ্গে বেশি মেলে"), d = rich.net - top.net;
+  return need === "loan" ? t(`The best fit ${w.en}. “${rich.title.en}” costs ${tk(d).en} less.`, `সবচেয়ে মানানসইটি ${w.bn}। “${rich.title.bn}” নিলে ${tk(d).bn} কম খরচ।`) : t(`The best fit ${w.en}. “${rich.title.en}” would leave ${tk(d).en} more.`, `সবচেয়ে মানানসইটি ${w.bn}। “${rich.title.bn}” নিলে ${tk(d).bn} বেশি থাকত।`);
+}
 interface Raw { o: Omit<Option, "score" | "factors">; money: number; safety: number; speed: number; ease: number; words: { money: T; safety: T; speed: T; ease: T }; chem?: boolean; kmv?: number; minus?: { t: T; pts: number }[] }
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const r10 = (n: number) => Math.round(n / 10) * 10;
@@ -179,7 +188,7 @@ function rank(raws: Raw[], ctx: Ctx, f: Fields): Option[] {
   const w = ctx.rules.weights, sum = w.money + w.safety + w.speed + w.ease || 1;
   const cheap = Math.min(...raws.filter((r) => !r.o.blocked).map((r) => r.o.cost));
   return raws.map((r) => {
-    const fs: Factor[] = (["money", "safety", "speed", "ease"] as const).map((k) => ({ t: r.words[k], pts: Math.round((clamp(r[k]) * w[k] * 88) / sum) }));
+    const fs: Factor[] = (["money", "safety", "speed", "ease"] as const).map((k) => ({ k, t: r.words[k], pts: Math.round((clamp(r[k]) * w[k] * 88) / sum) }));
     for (const m of r.minus ?? []) fs.push(m);
     if (f.noChem && r.chem) fs.push({ t: t("You asked for no spray", "আপনি স্প্রে চাননি"), pts: -30 });
     let memory: T | undefined;
@@ -339,6 +348,6 @@ export function run(raw: string, ctx: Ctx): Result {
     outcome: "ok", fields: f, heard, missing, options, baseline, flags: g.flags, confidence: g.confidence,
     diagnosis: b.problems.map((p) => ({ id: p.p.id, name: p.p.name, about: p.p.about, match: Math.round(p.match * 100) })),
     steps: [s1, s2, { id: "weigher", input: b.ids.join(","), output: t(`Weighed ${options.length} choices`, `${bnDigits(String(options.length))}টি পথ মেপেছি`) }, { id: "guard", input: options.map((o) => o.ref).join(","), output: g.flags.some((x) => x.level === "block") ? t("Held for an officer", "কর্মকর্তার জন্য থামানো") : options.length - usable.length ? t(`Locked ${options.length - usable.length === 1 ? "1 choice" : options.length - usable.length + " choices"}`, `${bnDigits(String(options.length - usable.length))}টি পথ বন্ধ করেছি`) : t("No danger found", "বিপদ পাইনি") }],
-    message: usable.length ? t("Here is what leaves the most in your hand.", "যেভাবে হাতে সবচেয়ে বেশি থাকে, দেখুন।") : t("Every choice is locked right now. See why, or change your details.", "এখন সব পথ বন্ধ। কারণ দেখুন বা তথ্য বদলান।"),
+    message: usable.length ? headline(usable, f.need) : t("Every choice is locked right now. See why, or change your details.", "এখন সব পথ বন্ধ। কারণ দেখুন বা তথ্য বদলান।"),
   };
 }

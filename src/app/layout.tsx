@@ -17,6 +17,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${hind.variable} ${baloo.variable} antialiased`}>
       <body className="min-h-dvh flex flex-col">
+        {/* Keeps words typed before the page has finished loading, for slow phones. */}
+        <script dangerouslySetInnerHTML={{ __html: "window.__early={};document.addEventListener('input',function(e){if(e.target.id)window.__early[e.target.id]=e.target.value},true)" }} />
         <AppProvider>
           <Shell>{children}</Shell>
         </AppProvider>

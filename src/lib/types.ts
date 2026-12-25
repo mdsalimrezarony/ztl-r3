@@ -25,7 +25,7 @@ export interface Fields {
 }
 export interface Heard { key: string; label: T; value: T; from: "text" | "profile" | "assumed" }
 export interface Flag { level: "block" | "warn" | "info"; rule: string; t: T }
-export interface Factor { t: T; pts: number }
+export interface Factor { k?: "money" | "safety" | "speed" | "ease"; t: T; pts: number }
 export interface Option {
   id: string; ref: string; kind: string; title: T; how: T; net: number; cost: number; wait: number; score: number;
   factors: Factor[]; cites: string[]; blocked?: T; memory?: T; lines: { t: T; tk: number }[]; buyerId?: string; price?: number;

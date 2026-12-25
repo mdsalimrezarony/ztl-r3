@@ -31,6 +31,8 @@ const prof = K.profileOf(s, "U-01"); const other = run("My brother in Khulna wan
 const land = run("potato leaves have wet spots", { ...ctx, profile: prof }); ok("land not borrowed for other crop", land.heard.find((h) => h.key === "land")?.from === "assumed");
 const mem = run("sell 300 kg brinjal", { ...ctx, profile: prof, prefs: ["near"] }), nomem = run("sell 300 kg brinjal", { ...ctx, profile: prof }); ok("memory reorders only", mem.options.length === nomem.options.length && mem.options.some((o) => o.memory));
 ok("sprayed sale held", run("can I sell sprayed brinjal tomorrow?", ctx).flags.some((f) => f.level === "block" && f.rule === "KR-01")); ok("flowers dropping asks", run("brinjal flowers fall off", ctx).ask?.field === "signs");
+/* the heading must match the numbers */
+for (const q of ["My tomato leaves have dark wet patches", "My brinjal has holes and worms, sell in 5 days", "sell 400 kg brinjal", "need loan of 30000 taka", "what to plant in december on 30 decimal", "rice leaves have eye spots"]) { const r = run(q, ctx), u = r.options.filter((o) => !o.blocked), most = Math.max(...u.map((o) => o.net)) === u[0].net; ok("true heading: " + q, r.message.en.startsWith("The best fit also") === most); }
 /* map */
 { const st = structuredClone(seed()); st.role = "officer"; st.userId = "U-11"; const all = K.outbreaks(st), o = all.find((x) => x.near.length)!; ok("problems on the map", all.length > 2 && !!o);
   const w = K.warnNear(st, o.req.id, NOW); ok("warning tells and logs", w.ok && w.s.notes.length === st.notes.length + o.near.length && w.s.audit[0].action === "Warned nearby farmers"); ok("no second warning", !K.warnNear(w.s, o.req.id, NOW).ok); ok("farmer cannot warn", !K.warnNear({ ...st, role: "farmer" }, o.req.id, NOW).ok); }
