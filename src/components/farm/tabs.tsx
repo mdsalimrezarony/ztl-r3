@@ -28,7 +28,7 @@ export function Requests() {
           return (
             <li key={r.id} className="border-t-2 border-brinjal bg-white p-4">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><strong>{r.id}</strong><Tag status={r.status} /><span className="text-[15px] text-soft">{X(NEEDS[r.need])}, {day(r.createdAt, true)}</span></div>
-              <p className="mt-1 text-lg">“{r.text}”</p>
+              <p className="mt-1 text-lg">“{r.text}”</p>{/* eslint-disable-next-line @next/next/no-img-element */}{r.photo && <img src={r.photo} alt={L("Your photo", "আপনার ছবি")} className="mt-2 h-24 rounded" />}
               <Track r={r} />
               {o && <p><span className="text-soft">{r.finalId && r.finalId !== r.pickedId ? L("Officer changed it to: ", "কর্মকর্তা বদলে দিয়েছেন: ") : L("Your choice: ", "আপনার পছন্দ: ")}</span><strong>{X(o.title)}</strong> ({r.need === "loan" ? L("extra cost ", "বাড়তি খরচ ") + tk(-o.net) : tk(o.net) + L(" in hand", " হাতে")})</p>}
               {r.note && <p className="mt-2 border-l-4 border-mustard pl-3"><strong>{L("Officer: ", "কর্মকর্তা: ")}</strong>{r.note}</p>}
@@ -38,6 +38,7 @@ export function Requests() {
               {r.status === "approved" && o && <p className="mt-2 font-semibold text-paddy">{L("Next: ", "এরপর: ")}{X(o.how)}{o.wait > 0 && r.need === "problem" && ` ${L(`Do not sell for ${o.wait} days.`, `${n(o.wait)} দিন বিক্রি করবেন না।`)}`}</p>}
               <div className="mt-2 flex flex-wrap gap-2">
                 {r.status === "approved" && !d && <Btn t="go" onClick={() => act((x, now) => finish(x, r.id, now))}>{L("I finished this work", "কাজ শেষ করেছি")}</Btn>}
+                {r.need === "problem" && ["approved", "done"].includes(r.status) && r.crop && <LinkBtn t="plain" href={`/app?ask=${encodeURIComponent(L(`I want to sell my ${crop(r.crop).name.en.toLowerCase()}`, `আমার ${crop(r.crop).name.bn} বিক্রি করতে চাই`))}`}>{L("Find who to sell to", "কার কাছে বেচব দেখুন")}</LinkBtn>}
                 {["waiting", "on_hold", "needs_info"].includes(r.status) && <Btn t="plain" onClick={() => act((x, now) => withdraw(x, r.id, now))}>{L("Take it back", "ফিরিয়ে নিন")}</Btn>}
                 {["approved", "waiting", "on_hold"].includes(r.status) && <Btn t="quiet" onClick={() => { const z = act((x, now) => writeDraft(x, r.id, lang, now)); if (z.ok || z.id) router.push("/app?tab=messages"); }}>{L("Write a message", "বার্তা লিখুন")}</Btn>}
               </div>
@@ -77,7 +78,7 @@ export function Calendar() {
       <section>
         <h2>{L("Planting calendar", "চাষের ক্যালেন্ডার")}</h2><p className="mt-1 text-soft">{L("Yellow is planting time. Green is growing. The outlined column is this month. Tap a crop for its steps.", "হলুদ মানে লাগানোর সময়। সবুজ মানে বাড়ার সময়। দাগ দেওয়া ঘর এই মাস। ধাপ দেখতে ফসলে চাপুন।")}</p>
         <div className="mt-3 overflow-x-auto bg-white"><table className="w-full min-w-[640px] border-collapse text-[15px]"><thead><tr><th className="p-2 text-left">{L("Crop", "ফসল")}</th>{SEASON.map((x) => <th key={x} className={`p-1 font-semibold ${x === m ? "bg-brinjal text-white" : ""}`}>{X(MONTH_NAMES[x - 1]).slice(0, s.lang === "bn" ? 5 : 3)}</th>)}</tr></thead>
-          <tbody>{CROPS.map((k) => { const grow = new Set(k.sow.flatMap((a) => Array.from({ length: Math.round(k.days / 30) }, (_, i) => ((a + i) % 12) + 1))); return <tr key={k.id} className="border-t border-line"><th className="p-1 text-left"><button onClick={() => setC(k.id)} aria-pressed={cr.id === k.id} className={`min-h-11 px-1 text-left font-semibold ${cr.id === k.id ? "text-brinjal underline decoration-2" : "text-brinjal2"}`}>{X(k.name)}</button></th>{SEASON.map((x) => <td key={x} className={`p-1 ${x === m ? "border-x-2 border-brinjal" : ""}`}><span title={k.sow.includes(x) ? L("Plant", "লাগান") : ""} className={`block h-6 rounded-sm text-center text-[13px] font-bold leading-6 ${k.sow.includes(x) ? "bg-mustard" : grow.has(x) ? "bg-paddy/70" : ""}`}>{k.sow.includes(x) ? L("plant", "লাগান") : ""}</span></td>)}</tr>; })}</tbody></table></div>
+          <tbody>{CROPS.map((k) => { const grow = new Set(k.sow.flatMap((a) => Array.from({ length: Math.round(k.days / 30) }, (_, i) => ((a + i) % 12) + 1))); return <tr key={k.id} className="border-t border-line"><th className="p-1 text-left"><button onClick={() => setC(k.id)} aria-pressed={cr.id === k.id} className={`min-h-11 min-w-11 px-1 text-left font-semibold ${cr.id === k.id ? "text-brinjal underline decoration-2" : "text-brinjal2"}`}>{X(k.name)}</button></th>{SEASON.map((x) => <td key={x} className={`p-1 ${x === m ? "border-x-2 border-brinjal" : ""}`}><span title={k.sow.includes(x) ? L("Plant", "লাগান") : ""} className={`block h-6 rounded-sm text-center text-[13px] font-bold leading-6 ${k.sow.includes(x) ? "bg-mustard" : grow.has(x) ? "bg-paddy/70" : ""}`}>{k.sow.includes(x) ? L("plant", "লাগান") : ""}</span></td>)}</tr>; })}</tbody></table></div>
         <h3 className="mt-5">{X(cr.name)}: {L("steps if you start today", "আজ শুরু করলে যা যা করবেন")}</h3>
         {!cr.sow.includes(m) && <p className="mt-1 font-semibold text-chilli">{L("This month is not a good time to plant it.", "এ মাস এটি লাগানোর ভালো সময় নয়।")}</p>}
         <ol className="mt-3 flex flex-col gap-3 sm:flex-row">{cr.steps.map((x, i) => <li key={i} className="flex-1 border-t-4 border-paddy pt-2"><strong className="tnum">{day(addDays(now, x.day))}</strong><span className="block text-[15px] text-soft">{L(`Day ${x.day}`, `${n(x.day)} দিন`)}</span>{X(x.t)}</li>)}</ol>
@@ -89,7 +90,7 @@ export function Calendar() {
 export function Costs() {
   const { s, L, X, act, tk, day, now } = useApp();
   const prof = profileOf(s, s.userId); const [crp, setCrp] = useState<CropId>(prof?.crop ?? "rice"); const [kind, setKind] = useState<Cost["kind"]>("seed"); const [amt, setAmt] = useState(""); const [note, setNote] = useState(""); const [date, setDate] = useState(""); const [e, setE] = useState("");
-  const mine = s.costs.filter((c) => c.userId === s.userId), out = mine.filter((c) => c.kind !== "sale").reduce((a, b) => a + b.tk, 0), inn = mine.filter((c) => c.kind === "sale").reduce((a, b) => a + b.tk, 0);
+  const mine = s.costs.filter((c) => c.userId === s.userId).sort((a, b) => (a.date < b.date ? 1 : -1)), out = mine.filter((c) => c.kind !== "sale").reduce((a, b) => a + b.tk, 0), inn = mine.filter((c) => c.kind === "sale").reduce((a, b) => a + b.tk, 0);
   const by = (Object.keys(KINDS) as Cost["kind"][]).filter((k) => k !== "sale").map((k) => ({ label: X(KINDS[k]), v: mine.filter((c) => c.kind === k).reduce((a, b) => a + b.tk, 0) })).filter((r) => r.v).sort((a, b) => b.v - a.v);
   const land = prof?.landDec ?? 0, left = Math.max(0, out - inn), yieldKg = prof ? land * crop(prof.crop).yieldPerDec : 0;
   return (

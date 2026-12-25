@@ -61,6 +61,8 @@ function Detail({ r }: { r: Req }) {
   return (
     <article className="order-1 min-w-0 space-y-4 lg:order-2">
       <header><p className="flex flex-wrap items-center gap-2"><strong>{r.id}</strong><Tag status={r.status} /><span className="text-soft">{X(NEEDS[r.need])}, {day(r.createdAt, true)}</span></p><h2 className="mt-1">“{r.text}”</h2><p className="mt-1 text-soft">{f && X(f.name)}, {f && X(DISTRICTS[f.district].name)}. {L(past === 1 ? "1 earlier request." : `${past} earlier requests.`, `আগের অনুরোধ ${past}টি।`)}{r.reply && <span className="mt-1 block border-l-4 border-mustard pl-3 text-ink"><strong>{L("Farmer answered: ", "কৃষকের উত্তর: ")}</strong>{r.reply}</span>}</p></header>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {r.photo && <figure><img src={r.photo} alt={L("Photo from the farmer", "কৃষকের পাঠানো ছবি")} className="max-h-72 rounded border border-line" /><figcaption className="text-[15px] text-soft">{L("Photo from the farmer. The simulated AI did not read it.", "কৃষকের ছবি। অনুকরণ করা এআই এটি পড়েনি।")}</figcaption></figure>}
       {r.result.heard.length > 0 && <Heard res={r.result} />}
       {r.result.diagnosis[0] && <p className="text-lg">{L("Looks like ", "মনে হচ্ছে ")}<strong>{X(r.result.diagnosis[0].name)}</strong></p>}
       <p className="flex flex-wrap items-center gap-3"><Sure v={r.result.confidence} /><Demo /></p>

@@ -35,7 +35,8 @@ ok("sprayed sale held", run("can I sell sprayed brinjal tomorrow?", ctx).flags.s
 const st = new Set(s.reqs.map((r) => r.status)); ok("all statuses seeded", st.size === 7, [...st].join()); ok("25+ records", s.reqs.length + s.costs.length + s.deals.length + s.tasks.length >= 25);
 let c = K.enter(s, "farmer", NOW, "U-03").s; const txt = "Tomato has holes and worms"; const res = run(txt, K.ctxFor(c, "U-03", NOW));
 ok("submit empty", !K.submit(c, " ", res, res.options[0].id, NOW).ok); ok("submit long", !K.submit(c, "x".repeat(700), res, res.options[0].id, NOW).ok);
-const sub = K.submit(c, txt, res, res.options[0].id, NOW); ok("submit", sub.ok && sub.s.notes[0].role === "farmer" && sub.s.notes[1].role === "officer"); ok("duplicate", !K.submit(sub.s, txt + "!", res, res.options[0].id, NOW).ok);
+const sub = K.submit(c, txt, res, res.options[0].id, NOW); ok("submit", sub.ok && sub.s.notes[0].role === "farmer" && sub.s.notes[1].role === "officer"); ok("photo kept, bad photo dropped", !!K.submit(c, txt, res, res.options[0].id, NOW, "data:image/jpeg;base64,AAAA").s.reqs[0].photo && !K.submit(c, txt, res, res.options[0].id, NOW, "javascript:1").s.reqs[0].photo);
+ok("duplicate", !K.submit(sub.s, txt + "!", res, res.options[0].id, NOW).ok);
 ok("farmer cannot approve", !K.decide(sub.s, sub.id!, "approve", NOW).ok);
 c = K.enter(sub.s, "officer", NOW).s; const a0 = c.audit.length, n0 = c.notes.length; const ap = K.decide(c, sub.id!, "approve", NOW); ok("approve", ap.ok && ap.s.audit.length === a0 + 1 && ap.s.notes.length === n0 + 2 && ap.s.tasks.length > c.tasks.length);
 ok("duplicate approve", !K.decide(ap.s, sub.id!, "approve", NOW).ok); ok("reject needs reason", !K.decide(c, sub.id!, "reject", NOW).ok); ok("reject", K.decide(c, sub.id!, "reject", NOW, undefined, "Not needed now").ok);

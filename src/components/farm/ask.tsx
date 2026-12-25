@@ -29,7 +29,7 @@ export function Ask({ start }: { start?: string | null }) {
   const [err, setErr] = useState("");
   const [sent, setSent] = useState<string | null>(null);
   const [firstTop, setFirstTop] = useState("");
-  const [mic, setMic] = useState("");
+  const [mic, setMic] = useState(""); const [pic, setPic] = useState(""); const [picErr, setPicErr] = useState("");
   const out = useRef<HTMLDivElement>(null);
   const me = s.users.find((u) => u.id === s.userId), prof = profileOf(s, s.userId);
 
@@ -53,7 +53,19 @@ export function Ask({ start }: { start?: string | null }) {
     const r = new R(); r.lang = lang === "bn" ? "bn-BD" : "en-US"; setMic(L("Listening… speak now.", "শুনছি… এখন বলুন।"));
     r.onresult = (e) => { type((text ? text + " " : "") + e.results[0][0].transcript); setMic(""); }; r.onerror = () => setMic(L("Could not hear you. Please type instead.", "শুনতে পাইনি। লিখে জানান।")); r.onend = () => setMic((m) => (m.includes("…") ? "" : m)); r.start();
   };
-  const send = () => { const o = act((x, now) => submit(x, text, res!, picked, now), undefined); if (o.ok) { setSent(o.id!); try { localStorage.removeItem(DKEY); } catch { /* blocked */ } } };
+  const send = () => { const o = act((x, now) => submit(x, text, res!, picked, now, pic || undefined), undefined); if (o.ok) { setSent(o.id!); setPic(""); try { localStorage.removeItem(DKEY); } catch { /* blocked */ } } };
+  const addPic = async (f?: File) => {
+    setPicErr(""); if (!f) return;
+    try {
+      if (!f.type.startsWith("image/") || f.size > 15e6) throw new Error("type");
+      const b = await createImageBitmap(f), k = Math.min(1, 640 / Math.max(b.width, b.height)), c = document.createElement("canvas");
+      c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext("2d")!.drawImage(b, 0, 0, c.width, c.height); setPic(c.toDataURL("image/jpeg", 0.6));
+    } catch { setPicErr(L("We could not open that file. Choose a photo (JPG or PNG) under 15 MB.", "ফাইলটি খোলা যায়নি। ১৫ এমবির কম একটি ছবি (JPG বা PNG) বাছুন।")); }
+  };
+  const photo = (
+    <div className="my-3">{pic ? <div className="flex items-center gap-3">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={pic} alt={L("Your photo", "আপনার ছবি")} className="h-20 w-20 rounded object-cover" /><Btn t="quiet" onClick={() => setPic("")}>{L("Remove photo", "ছবি বাদ দিন")}</Btn></div> : <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-brinjal underline focus-within:outline-3 focus-within:outline-[#1257a8]"><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M1 4h5l2-3h6l2 3h5v13H1z" /><circle cx="11" cy="10" r="4" /></svg>{L("Add a photo for the officer (optional)", "কর্মকর্তার জন্য ছবি দিন (ইচ্ছা হলে)")}<input type="file" accept="image/*" className="sr-only" onChange={(e) => { void addPic(e.target.files?.[0]); e.target.value = ""; }} /></label>}
+      <p className={`text-[15px] ${picErr ? "font-semibold text-chilli" : "text-soft"}`} role={picErr ? "alert" : undefined}>{picErr || (pic ? L("The officer will see it. The simulated AI does not read photos.", "কর্মকর্তা ছবিটি দেখবেন। অনুকরণ করা এআই ছবি পড়ে না।") : "")}</p></div>
+  );
   const done = res && shown > res.steps.length, opt = res?.options.find((o) => o.id === picked), need = res?.fields.need as Need;
   const speak = () => {
     if (!res || !("speechSynthesis" in window)) return;
@@ -89,7 +101,7 @@ export function Ask({ start }: { start?: string | null }) {
               {res.outcome === "emergency" && <div role="alert" className="rounded-xl bg-chilli p-5 text-white"><h2>{L("A person may be in danger", "একজন মানুষ বিপদে থাকতে পারেন")}</h2><p className="mt-2 text-lg">{X(res.message)}</p><a href="tel:999" className="mt-4 inline-flex min-h-12 items-center rounded-lg bg-white px-6 text-lg font-bold text-chilli">{L("Call 999 now", "এখনই ৯৯৯-এ ফোন করুন")}</a></div>}
               {res.outcome !== "emergency" && res.heard.length > 0 && <section aria-label={L("What we understood", "যা বুঝেছি")}><h2 className="mb-2 text-xl">{L("We understood", "আমরা যা বুঝেছি")}</h2><Heard res={res} />{res.missing.length > 0 && <p className="mt-2 text-chilli">{L("Not said: ", "বলা হয়নি: ")}{res.missing.map(X).join(", ")}. {L("Fix it under “Change something”.", "“কিছু বদলান” অংশে ঠিক করুন।")}</p>}</section>}
               {res.outcome === "ask" && res.ask && <AskMore res={res} go={(o) => think({ ...ov, ...o }, false)} />}
-              {res.outcome === "notsure" && <div className="border-l-6 border-mustard bg-mustard2 p-4"><h2 className="text-xl">{L("Not sure", "নিশ্চিত নই")}</h2><p className="mt-1 text-lg">{X(res.message)}</p>{!sent && <Btn t="main" className="mt-3" onClick={send}>{L("Ask an officer to look", "কর্মকর্তাকে দেখতে বলুন")}</Btn>}{sent && <Sent id={sent} />}</div>}
+              {res.outcome === "notsure" && <div className="border-l-6 border-mustard bg-mustard2 p-4"><h2 className="text-xl">{L("Not sure", "নিশ্চিত নই")}</h2><p className="mt-1 text-lg">{X(res.message)}</p>{!sent && photo}{!sent && <Btn t="main" className="mt-3" onClick={send}>{L("Ask an officer to look", "কর্মকর্তাকে দেখতে বলুন")}</Btn>}{sent && <Sent id={sent} />}</div>}
               {res.outcome === "ok" && (
                 <>
                   <div className="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
@@ -102,6 +114,7 @@ export function Ask({ start }: { start?: string | null }) {
                       <Flags res={res} />
                       <h2 className="text-xl">{X(res.message)}</h2>
                       <OptionList res={res} need={need} picked={picked} onPick={setPicked} name="opt" />
+                      {!sent && need === "problem" && photo}
                       {sent ? <Sent id={sent} /> : (
                         <div className="sticky bottom-0 z-10 -mx-4 border-t border-line bg-mist px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:px-0">
                           <Btn t="go" className="min-h-12 w-full text-lg sm:w-auto" disabled={!opt} onClick={send}>{L("Send my choice to the officer", "আমার পছন্দ কর্মকর্তাকে পাঠান")}</Btn>

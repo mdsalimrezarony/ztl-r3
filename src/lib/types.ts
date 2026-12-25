@@ -40,7 +40,7 @@ export interface Result {
 export type Status = "waiting" | "on_hold" | "needs_info" | "approved" | "rejected" | "withdrawn" | "done";
 export interface Req {
   id: string; userId: string; text: string; need: Need; crop: CropId | null; result: Result; pickedId: string; finalId: string | null;
-  status: Status; urgent: boolean; note: string; createdAt: string; updatedAt: string; decidedBy: string | null; reply?: string;
+  status: Status; urgent: boolean; note: string; createdAt: string; updatedAt: string; decidedBy: string | null; reply?: string; photo?: string;
 }
 export type DealStatus = "offered" | "accepted" | "declined" | "paid" | "cancelled";
 export interface Deal { id: string; reqId: string; farmerId: string; buyerId: string; crop: CropId; qtyKg: number; price: number; status: DealStatus; createdAt: string; updatedAt: string; pool?: string[] }

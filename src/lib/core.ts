@@ -37,7 +37,7 @@ export function ctxFor(s: State, uid: string, now: string, overrides?: Partial<F
 const key = (x: string) => clean(x).replace(/[|•\s]+/g, " ").trim();
 
 /* ---- farmer ---- */
-export function submit(s0: State, text: string, result: Result, pickedId: string, now: string): Out {
+export function submit(s0: State, text: string, result: Result, pickedId: string, now: string, photo?: string): Out {
   const body = text.trim();
   if (!body) return bad(s0, "Write one sentence about your crop first.", "আগে আপনার ফসল নিয়ে এক বাক্য লিখুন।");
   if (body.length > MAX_TEXT) return bad(s0, `Please shorten this to ${MAX_TEXT} letters. Nothing you typed was lost.`, `${bnDigits(String(MAX_TEXT))} অক্ষরের মধ্যে ছোট করুন। আপনার লেখা মুছে যায়নি।`);
@@ -50,8 +50,9 @@ export function submit(s0: State, text: string, result: Result, pickedId: string
   const s = copy(s0), id = nid(s, "R");
   const hold = result.flags.some((f) => f.level === "block") || result.confidence < s.rules.minConfidence || !o;
   const urgent = !!result.diagnosis[0] && ["KP-02", "KP-03", "KP-04", "KP-10", "KP-12"].includes(result.diagnosis[0].id);
-  s.reqs.unshift({ id, userId: s.userId, text: redact(body).text, need: result.fields.need ?? "problem", crop: result.fields.crop, result, pickedId: o?.id ?? "", finalId: null, status: hold ? "on_hold" : "waiting", urgent, note: "", createdAt: now, updatedAt: now, decidedBy: null });
-  log(s, now, "Sent a request", id, o ? `Chose ${o.title.en}` : "Asked an officer to look", "-", hold ? "on_hold" : "waiting");
+  const pic = photo && /^data:image\/jpeg;base64,/.test(photo) && photo.length < 200000 ? photo : undefined;
+  s.reqs.unshift({ id, ...(pic ? { photo: pic } : {}), userId: s.userId, text: redact(body).text, need: result.fields.need ?? "problem", crop: result.fields.crop, result, pickedId: o?.id ?? "", finalId: null, status: hold ? "on_hold" : "waiting", urgent, note: "", createdAt: now, updatedAt: now, decidedBy: null });
+  log(s, now, pic ? "Sent a request with a photo" : "Sent a request", id, o ? `Chose ${o.title.en}` : "Asked an officer to look", "-", hold ? "on_hold" : "waiting");
   const who = user(s, s.userId)!.name;
   tell(s, now, "officer", null, t(`${who.en} sent ${id}: ${o?.title.en ?? "needs your advice"}`, `${who.bn} পাঠিয়েছেন ${id}: ${o?.title.bn ?? "আপনার পরামর্শ দরকার"}`), "/admin");
   tell(s, now, "farmer", s.userId, t(`${id} is with the officer. You do not need to do anything yet.`, `${id} কর্মকর্তার কাছে গেছে। এখন কিছু করতে হবে না।`), "/app?tab=requests");
