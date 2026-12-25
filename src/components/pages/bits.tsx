@@ -6,6 +6,8 @@ export function Summary({ en, bn }: { en: string; bn: string }) {
   const a = <p key="e" lang="en" className={lang === "en" ? "text-xl" : "text-soft"}>{en}</p>, b = <p key="b" lang="bn" className={lang === "bn" ? "text-xl" : "text-soft"}>{bn}</p>;
   return <div className="mt-4 max-w-3xl space-y-3 border-l-6 border-mustard pl-4">{lang === "bn" ? [b, a] : [a, b]}</div>;
 }
+/** Phones only: says that a wide table or diagram moves sideways. */
+function Swipe() { const { L } = useApp(); return <p className="noprint sticky left-0 px-2.5 pt-2 text-[14px] text-soft md:hidden">{L("Swipe sideways to see all →", "পুরোটা দেখতে পাশে সরান →")}</p>; }
 export function H({ id, en, bn }: { id?: string; en: string; bn: string }) { const { L } = useApp(); return <h2 id={id} className="mt-12 scroll-mt-20">{L(en, bn)}</h2>; }
 export function Claims({ built, sim, plan }: { built: [string, string, string][]; sim: string[]; plan: string[] }) {
   const { L } = useApp();
@@ -18,7 +20,7 @@ export function Claims({ built, sim, plan }: { built: [string, string, string][]
   );
 }
 export function Table({ head, rows, min = 640 }: { head: string[]; rows: React.ReactNode[][]; min?: number }) {
-  return <div className="mt-4 overflow-x-auto bg-white" tabIndex={0} role="region" aria-label={head.join(", ")}><table className="w-full text-left" style={{ minWidth: min }}><thead><tr className="border-b-2 border-brinjal">{head.map((h) => <th key={h} className="p-2.5 align-bottom">{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i} className="border-b border-line align-top">{r.map((c, j) => <td key={j} className="p-2.5">{c}</td>)}</tr>)}</tbody></table></div>;
+  return <div className="mt-4 overflow-x-auto bg-white" tabIndex={0} role="region" aria-label={head.join(", ")}>{min > 380 && <Swipe />}<table className="w-full text-left" style={{ minWidth: min }}><thead><tr className="border-b-2 border-brinjal">{head.map((h) => <th key={h} className="p-2.5 align-bottom">{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i} className="border-b border-line align-top">{r.map((c, j) => <td key={j} className="p-2.5">{c}</td>)}</tr>)}</tbody></table></div>;
 }
 type Nd = { id: string; x: number; y: number; w?: number; h?: number; t: string; s?: string; c?: "dark" | "sun" | "leaf" | "red" | "plain" };
 const COL = { dark: ["#3d1a3a", "#fff"], sun: ["#f4bd17", "#231a22"], leaf: ["#1b6b3a", "#fff"], red: ["#fbe4e1", "#8c1d17"], plain: ["#fff", "#231a22"] };
@@ -27,7 +29,7 @@ export function Diagram({ nodes, edges, w = 900, h, label }: { nodes: Nd[]; edge
   const B = Object.fromEntries(nodes.map((n) => [n.id, { ...n, w: n.w ?? 170, h: n.h ?? 62 }]));
   const uid = label.replace(/\W/g, "");
   return (
-    <div className="mt-4 overflow-x-auto bg-white p-2" tabIndex={0} role="region" aria-label={label}><svg viewBox={`0 0 ${w} ${h}`} style={{ minWidth: 720 }} className="w-full" role="img" aria-label={label}>
+    <div className="mt-4 overflow-x-auto bg-white p-2" tabIndex={0} role="region" aria-label={label}><Swipe /><svg viewBox={`0 0 ${w} ${h}`} style={{ minWidth: 720 }} className="w-full" role="img" aria-label={label}>
       <defs><marker id={uid} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5e2f59" /></marker></defs>
       {edges.map(([a, b, l], i) => {
         const A = B[a], C = B[b], ax = A.x + A.w / 2, ay = A.y + A.h / 2, cx = C.x + C.w / 2, cy = C.y + C.h / 2;
