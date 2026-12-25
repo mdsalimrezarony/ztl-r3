@@ -35,7 +35,7 @@ export function Ask({ start }: { start?: string | null }) {
   const me = s.users.find((u) => u.id === s.userId), prof = profileOf(s, s.userId);
 
   /* Keep words typed before the page finished loading. */
-  useEffect(() => { if (!ready) return; const v = early("ask"); if (v) type(v); }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!ready) return; const e = early("ask"); if (e.text) type(e.text); if (e.pressed && !start) think({}, true, e.text); }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
   /* A link that carries a sentence shows its choices at once. */
   const auto = useRef(false), timer = useRef<ReturnType<typeof setInterval> | null>(null);
   useEffect(() => { if (ready && start && s.role === "farmer" && !auto.current) { auto.current = true; think({}, true, start); } }); 

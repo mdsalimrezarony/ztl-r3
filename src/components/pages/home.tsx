@@ -13,7 +13,7 @@ const DEMO = run("My brinjal has holes and worms on 20 decimal, sell in 5 days",
 
 export function Home() {
   const { L, X, n } = useApp(); const r = useRouter(); const [v, setV] = useState(""); const [p, setP] = useState(DEMO.options[0].id);
-  useEffect(() => { const x = early("q"); if (x) setV(x); }, []);
+  useEffect(() => { const x = early("q"); if (x.text) setV(x.text); if (x.pressed) r.push("/app?ask=" + encodeURIComponent(x.text.trim() || ex)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const o = DEMO.options.find((x) => x.id === p)!; const ex = L("My brinjal has holes and worms. I want to sell in 5 days.", "আমার বেগুনে ছিদ্র আর পোকা। ৫ দিনের মধ্যে বিক্রি করতে চাই।");
   const STEPS: [string, string][] = [["Tap “Start with the example”. A brinjal problem is already typed in.", "“উদাহরণ দিয়ে শুরু” চাপুন। বেগুনের সমস্যা আগেই লেখা আছে।"], ["Compare the choices on the scale. Tap one to see it move.", "পাল্লায় পথগুলো তুলনা করুন। একটিতে চাপলে পাল্লা নড়বে।"], ["Send your choice, then open it as the officer.", "পছন্দ পাঠান, তারপর কর্মকর্তা হিসেবে খুলুন।"], ["Approve it. The farmer is told and the log is written.", "অনুমোদন দিন। কৃষক খবর পাবেন, খাতায় লেখা হবে।"]];
   return (
