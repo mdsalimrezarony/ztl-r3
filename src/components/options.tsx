@@ -33,10 +33,10 @@ export function OptionList({ res, need, picked, onPick, name, allowLocked }: { r
     </ol>
   );
 }
-export function Why({ o }: { o: Option }) {
+export function Why({ o, flat }: { o: Option; flat?: boolean }) {
   const { X, L, tk, n } = useApp();
   return (
-    <details className="group pb-2 pl-12 pr-3 sm:pl-14">
+    <details className={flat ? "" : "pb-2 pl-12 pr-3 sm:pl-14"}>
       <summary className="inline-flex min-h-11 items-center font-semibold text-brinjal underline">{L("Why this?", "কেন এটি?")}</summary>
       <div className="grid gap-4 pb-2 text-[16px] sm:grid-cols-2">
         <div><p className="font-semibold">{L("The money", "টাকার হিসাব")}</p>
@@ -50,7 +50,7 @@ export function Why({ o }: { o: Option }) {
 }
 export function Heard({ res }: { res: Result }) {
   const { X, L } = useApp();
-  const src = { text: "", profile: L("from your saved farm", "জমা রাখা খামার থেকে"), assumed: L("our guess", "আমাদের অনুমান") };
+  const src = { text: "", profile: L("from the saved farm", "জমা রাখা খামার থেকে"), assumed: L("our guess", "আমাদের অনুমান") };
   return <dl className="flex flex-wrap gap-x-6 gap-y-2">{res.heard.map((h) => <div key={h.key}><dt className="text-[14px] text-soft">{X(h.label)}</dt><dd className="font-semibold">{X(h.value)}{h.from !== "text" && <span className={`ml-1 text-[14px] font-normal ${h.from === "assumed" ? "text-chilli" : "text-soft"}`}>({src[h.from]})</span>}</dd></div>)}</dl>;
 }
 export function Flags({ res }: { res: Result }) {

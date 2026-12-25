@@ -60,7 +60,7 @@ function Detail({ r }: { r: Req }) {
     <div className="border-t-4 border-line bg-white p-4"><p className="text-lg"><Tag status={r.status} /> {r.decidedBy && <span>{L("by ", "")}{X(user(s, r.decidedBy)!.name)}, {day(r.updatedAt, true)}</span>}</p>{r.note && <p className="mt-1">“{r.note}”</p>}{chosen(r) && <p className="mt-1">{L("Choice: ", "পছন্দ: ")}<strong>{X(chosen(r)!.title)}</strong></p>}{["approved", "rejected"].includes(r.status) && <Btn t="plain" className="mt-3" onClick={() => act((x, now) => undo(x, r.id, now))}>{L("Undo this decision", "এই সিদ্ধান্ত ফেরান")}</Btn>}</div>);
   return (
     <article className="order-1 min-w-0 space-y-4 lg:order-2">
-      <header><p className="flex flex-wrap items-center gap-2"><strong>{r.id}</strong><Tag status={r.status} /><span className="text-soft">{X(NEEDS[r.need])}, {day(r.createdAt, true)}</span></p><h2 className="mt-1">“{r.text}”</h2><p className="mt-1 text-soft">{f && X(f.name)}, {f && X(DISTRICTS[f.district].name)}. {L(`${past} earlier request(s).`, `আগের অনুরোধ ${past}টি।`)}{r.reply && <span className="mt-1 block border-l-4 border-mustard pl-3 text-ink"><strong>{L("Farmer answered: ", "কৃষকের উত্তর: ")}</strong>{r.reply}</span>}</p></header>
+      <header><p className="flex flex-wrap items-center gap-2"><strong>{r.id}</strong><Tag status={r.status} /><span className="text-soft">{X(NEEDS[r.need])}, {day(r.createdAt, true)}</span></p><h2 className="mt-1">“{r.text}”</h2><p className="mt-1 text-soft">{f && X(f.name)}, {f && X(DISTRICTS[f.district].name)}. {L(past === 1 ? "1 earlier request." : `${past} earlier requests.`, `আগের অনুরোধ ${past}টি।`)}{r.reply && <span className="mt-1 block border-l-4 border-mustard pl-3 text-ink"><strong>{L("Farmer answered: ", "কৃষকের উত্তর: ")}</strong>{r.reply}</span>}</p></header>
       {r.result.heard.length > 0 && <Heard res={r.result} />}
       {r.result.diagnosis[0] && <p className="text-lg">{L("Looks like ", "মনে হচ্ছে ")}<strong>{X(r.result.diagnosis[0].name)}</strong></p>}
       <p className="flex flex-wrap items-center gap-3"><Sure v={r.result.confidence} /><Demo /></p>
@@ -68,7 +68,8 @@ function Detail({ r }: { r: Req }) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1fr)_18.5rem]"><div className="min-w-0">
       {r.result.options.length ? <div><p className="mb-1 font-semibold">{L("Ranked choices", "সাজানো পথ")}{r.result.baseline && <span className="font-normal text-soft">. {X(r.result.baseline.title)}: {tk(Math.abs(r.result.baseline.net))}</span>}</p><OptionList res={r.result} need={r.need} picked={opt} onPick={can ? setOpt : undefined} name={"o" + r.id} allowLocked={can} /></div> : <p className="border-l-6 border-mustard bg-mustard2 p-3">{X(r.result.message)}</p>}
       </div>
-      <div className="self-start lg:sticky lg:top-20">{Bar()}</div></div>
+      <div id="decide" className="scroll-mt-20 self-start lg:sticky lg:top-20">{Bar()}</div></div>
+      {can && o && !changed && r.status === "waiting" && <div className="sticky bottom-0 z-10 -mx-4 flex items-center gap-2 border-t border-line bg-white px-4 py-2 lg:hidden"><Btn t="go" className="flex-1" aria-label={L("Approve the farmer's choice", "কৃষকের পছন্দ অনুমোদন দিন")} onClick={() => go("approve")}>{L("Approve choice", "পছন্দ অনুমোদন")}</Btn><a href="#decide" className="flex min-h-11 items-center px-2 font-semibold text-brinjal underline">{L("Other decisions", "অন্য সিদ্ধান্ত")}</a></div>}
     </article>
   );
 }

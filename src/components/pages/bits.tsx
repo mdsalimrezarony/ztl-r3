@@ -32,9 +32,11 @@ export function Diagram({ nodes, edges, w = 900, h, label }: { nodes: Nd[]; edge
       {edges.map(([a, b, l], i) => {
         const A = B[a], C = B[b], ax = A.x + A.w / 2, ay = A.y + A.h / 2, cx = C.x + C.w / 2, cy = C.y + C.h / 2;
         const hor = Math.abs(cx - ax) - (A.w + C.w) / 2 > Math.abs(cy - ay) - (A.h + C.h) / 2;
-        const p = hor ? [cx > ax ? A.x + A.w : A.x, ay, cx > ax ? C.x : C.x + C.w, cy] : [ax, cy > ay ? A.y + A.h : A.y, cx, cy > ay ? C.y : C.y + C.h];
+        const inX = (v: number, q: typeof A) => v > q.x + 8 && v < q.x + q.w - 8, inY = (v: number, q: typeof A) => v > q.y + 6 && v < q.y + q.h - 6;
+        const sx = inX(cx, A) ? cx : ax, ex = inX(ax, C) && sx === ax ? ax : cx, sy = inY(cy, A) ? cy : ay, ey = inY(ay, C) && sy === ay ? ay : cy;
+        const p = hor ? [cx > ax ? A.x + A.w : A.x, sy, cx > ax ? C.x : C.x + C.w, ey] : [sx, cy > ay ? A.y + A.h : A.y, ex, cy > ay ? C.y : C.y + C.h];
         const mx = (p[0] + p[2]) / 2, my = (p[1] + p[3]) / 2, d = hor ? `M${p[0]} ${p[1]}H${mx}V${p[3]}H${p[2]}` : `M${p[0]} ${p[1]}V${my}H${p[2]}V${p[3]}`;
-        return <g key={i}><path d={d} fill="none" stroke="#5e2f59" strokeWidth="2" markerEnd={`url(#${uid})`} />{l && <text x={mx} y={my - 5} textAnchor="middle" fontSize="13" fill="#55505a" stroke="#fff" strokeWidth="4" paintOrder="stroke">{l}</text>}</g>;
+        return <g key={i}><path d={d} fill="none" stroke="#5e2f59" strokeWidth="2" markerEnd={`url(#${uid})`} />{l && <text x={mx} y={hor ? my - 6 : my + 5} textAnchor="middle" fontSize="13" fill="#55505a" stroke="#fff" strokeWidth="4" paintOrder="stroke">{l}</text>}</g>;
       })}
       {nodes.map((n) => { const b = B[n.id], [f, t] = COL[n.c ?? "plain"]; return <g key={n.id}><rect x={b.x} y={b.y} width={b.w} height={b.h} rx="6" fill={f} stroke="#3d1a3a" strokeWidth="1.6" /><text x={b.x + b.w / 2} y={b.y + b.h / 2 + (n.s ? -3 : 5)} textAnchor="middle" fontSize="16" fontWeight="700" fill={t}>{n.t}</text>{n.s && <text x={b.x + b.w / 2} y={b.y + b.h / 2 + 16} textAnchor="middle" fontSize="12.5" fill={t}>{n.s}</text>}</g>; })}
     </svg></div>

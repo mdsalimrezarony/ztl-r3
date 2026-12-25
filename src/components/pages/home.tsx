@@ -13,7 +13,7 @@ const DEMO = run("My brinjal has holes and worms on 20 decimal, sell in 5 days",
 export function Home() {
   const { L, X, n } = useApp(); const r = useRouter(); const [v, setV] = useState(""); const [p, setP] = useState(DEMO.options[0].id);
   const o = DEMO.options.find((x) => x.id === p)!; const ex = L("My brinjal has holes and worms. I want to sell in 5 days.", "আমার বেগুনে ছিদ্র আর পোকা। ৫ দিনের মধ্যে বিক্রি করতে চাই।");
-  const STEPS: [string, string][] = [["Tap the button below. A brinjal problem is already typed in.", "নিচের বোতামে চাপুন। বেগুনের সমস্যা আগেই লেখা আছে।"], ["Press “Show my choices” and compare them on the scale.", "“আমার পথগুলো দেখান” চাপুন, পাল্লায় তুলনা করুন।"], ["Send your choice, then open it as the officer.", "পছন্দ পাঠান, তারপর কর্মকর্তা হিসেবে খুলুন।"], ["Approve it. The farmer is told and the log is written.", "অনুমোদন দিন। কৃষক খবর পাবেন, খাতায় লেখা হবে।"]];
+  const STEPS: [string, string][] = [["Tap “Start with the example”. A brinjal problem is already typed in.", "“উদাহরণ দিয়ে শুরু” চাপুন। বেগুনের সমস্যা আগেই লেখা আছে।"], ["Press “Show my choices” and compare them on the scale.", "“আমার পথগুলো দেখান” চাপুন, পাল্লায় তুলনা করুন।"], ["Send your choice, then open it as the officer.", "পছন্দ পাঠান, তারপর কর্মকর্তা হিসেবে খুলুন।"], ["Approve it. The farmer is told and the log is written.", "অনুমোদন দিন। কৃষক খবর পাবেন, খাতায় লেখা হবে।"]];
   return (
     <div>
       <section className="grid items-center gap-8 lg:grid-cols-[1.1fr_1fr]">
@@ -29,7 +29,7 @@ export function Home() {
         </div>
         <div>
           <HaatScale left={{ label: X(DEMO.baseline!.title), v: DEMO.baseline!.net }} right={{ label: X(o.title), v: o.net }} caption={L("Brinjal borer, 20 decimal, selling in 5 days. What stays in your hand.", "বেগুনের পোকা, ২০ শতক, ৫ দিনে বিক্রি। হাতে যা থাকে।")} />
-          <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label={L("Put a choice on the scale", "পাল্লায় একটি পথ রাখুন")}>{DEMO.options.map((x) => <button key={x.id} aria-pressed={x.id === p} onClick={() => setP(x.id)} className={`min-h-11 rounded-full border-2 px-3 text-[15px] font-semibold ${x.id === p ? "border-paddy bg-paddy text-white" : "border-brinjal/40 bg-white"}`}>{X(x.title).split(" ").slice(0, 2).join(" ")}</button>)}<Demo /></div>
+          <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label={L("Put a choice on the scale", "পাল্লায় একটি পথ রাখুন")}>{DEMO.options.map((x) => <button key={x.id} aria-pressed={x.id === p} onClick={() => setP(x.id)} className={`min-h-11 rounded-full border-2 px-3 text-[15px] font-semibold ${x.id === p ? "border-paddy bg-paddy text-white" : "border-brinjal/40 bg-white"}`}>{L({ "KT-01": "Hand removal", "KT-02": "Traps", "KT-03": "Spray" }[x.ref] ?? x.title.en, { "KT-01": "হাতে সরানো", "KT-02": "ফাঁদ", "KT-03": "স্প্রে" }[x.ref] ?? x.title.bn)}</button>)}<Demo /></div>
           {o.blocked && <p className="mt-2 border-l-6 border-chilli bg-chilli2 px-3 py-2 font-semibold text-chilli" role="status">{L("Heaviest, but locked. ", "সবচেয়ে ভারী, তবু বন্ধ। ")}{X(o.blocked)}</p>}
         </div>
       </section>

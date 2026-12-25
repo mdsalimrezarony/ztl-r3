@@ -142,7 +142,7 @@ export const KB_ROWS: KbRow[] = [
   ...PROBLEMS.map((p) => ({ id: p.id, type: t("Crop problem", "ফসলের সমস্যা"), name: p.name, detail: p.about })),
   ...TREATS.map((x) => ({ id: x.id, type: t("Treatment", "প্রতিকার"), name: x.name, detail: x.how })),
   ...MARKETS.map((m) => ({ id: m.id, type: t("Market", "বাজার"), name: m.name, detail: t(`Market fee ${Math.round(m.fee * 100)}%`, `বাজার ফি ${Math.round(m.fee * 100)}%`) })),
-  ...BUYERS.map((b) => ({ id: b.id, type: t("Buyer", "ক্রেতা"), name: b.name, detail: t(`Buys from ${b.minKg} kg, pays in ${b.payDays} day(s)`, `${b.minKg} কেজি থেকে কেনে, ${b.payDays} দিনে টাকা দেয়`) })),
+  ...BUYERS.map((b) => ({ id: b.id, type: t("Buyer", "ক্রেতা"), name: b.name, detail: t(`Buys from ${b.minKg} kg, pays in ${b.payDays} ${b.payDays === 1 ? "day" : "days"}`, `${b.minKg} কেজি থেকে কেনে, ${b.payDays} দিনে টাকা দেয়`) })),
   ...LOANS.map((l) => ({ id: l.id, type: t("Loan", "ঋণ"), name: l.name, detail: l.about })),
   ...RULES.map((r) => ({ id: r.id, type: t("Safety rule", "নিরাপত্তা নিয়ম"), name: r.name, detail: r.does })),
 ];

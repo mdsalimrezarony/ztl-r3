@@ -24,9 +24,10 @@ export const DECISIONS: [string, string][] = [
 ];
 export const LIMITS = ["The AI is simulated. It knows 8 crops and 13 problems, and it reads by word lists, so unusual wording can fail.", "It cannot see photos. A real diagnosis needs a person in the field.", "Data stays in one browser. A farmer and an officer on two phones cannot see each other's work yet.", "Demo prices do not follow real markets.", "Voice typing and Bangla speech depend on the browser and phone.", "No interviews were held. User needs come from the listed sources and are marked as assumptions where no source exists."];
 export const TESTS: [string, string][] = [
-  ["Reading 24 varied sentences in English, Bangla and Banglish", "Pass"], ["Empty, gibberish, unknown crop, wrong season", "Pass"], ["Danger to a person, in both languages", "Pass"], ["Spray locked when selling too soon", "Pass"], ["Demo farm not used when the text describes someone else", "Pass"],
+  ["Reading 34 varied sentences in English, Bangla and Banglish", "Pass"], ["Empty, gibberish, unknown crop, wrong season", "Pass"], ["Danger to a person, in both languages", "Pass"], ["Spray locked when selling too soon", "Pass"], ["Demo farm not used when the text describes someone else", "Pass"],
   ["Submit, duplicate, too long, empty", "Pass"], ["Approve, approve twice, reject, undo, override without a reason", "Pass"], ["Approval writes one log line, two notifications and tasks", "Pass"], ["Export, damaged storage, permanent delete", "Pass"],
   ["Browser: English workflow at 1280 px, Bangla at 390 px", "Pass"], ["Browser: sale from farmer to officer to buyer to payment", "Pass"], ["Browser: error cases and own farm at 390 px", "Pass"], ["Tests with real farmers", "Not done"],
 ];
 export const CYCLES: { at: string; score: [number, number, number, number]; weak: string; done: string }[] = [
+  { at: "09:34 to 09:38", score: [76, 78, 82, 80], weak: "Approval diagram drew wrong arrows; approve button far down on phones; slides cut by the footer; some everyday sentences not understood; clipped button label on the home page", done: "Diagram redrawn, sticky approve bar on phones, full-height slides, 11 new kinds of wording read (34 tested), sales of sprayed crops now held for an officer" },
 ];

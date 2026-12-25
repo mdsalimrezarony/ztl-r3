@@ -7,6 +7,7 @@ export const bnDigits = (s: string) => s.replace(/\d/g, (d) => BND[+d]);
 const group = (n: number) => { const s = String(Math.abs(Math.round(n))); const l = s.slice(-3), h = s.slice(0, -3); return (n < 0 ? "-" : "") + (h ? h.replace(/\B(?=(\d\d)+$)/g, ",") + "," : "") + l; };
 export const num = (n: number, l: "en" | "bn") => (l === "bn" ? bnDigits(group(n)) : group(n));
 export const tk = (n: number): T => t(`Tk ${group(n)}`, `৳${bnDigits(group(n))}`);
+const dy = (n: number | null) => `${n} ${n === 1 ? "day" : "days"}`;
 const N = (n: number) => t(group(n), bnDigits(group(n)));
 
 export interface Ctx {
@@ -66,17 +67,17 @@ const CROP_WORDS: Record<CropId, string[]> = {
 };
 const OTHER: [string, string[]][] = [["sweet potato", ["sweet potato", "মিষ্টি আলু"]], ["mango", ["mango", "=আম", "=আমের"]], ["banana", ["banana", "=কলা", "কলার"]], ["jute", ["jute", "=পাট", "পাটের"]], ["wheat", ["wheat", "=গম", "গমের"]], ["garlic", ["garlic", "রসুন"]], ["lentil", ["lentil", "মসুর"]], ["cucumber", ["cucumber", "শসা"]], ["watermelon", ["watermelon", "তরমুজ"]], ["cauliflower", ["cauliflower", "ফুলকপি"]], ["cabbage", ["cabbage", "বাঁধাকপি"]], ["okra", ["okra", "ঢেঁড়স"]], ["beans", ["=bean", "শিম"]], ["gourd", ["gourd", "=লাউ", "লাউয়ের"]], ["papaya", ["papaya", "পেঁপে"]], ["sugarcane", ["sugarcane", "=আখ"]], ["ginger", ["ginger", "=আদা"]], ["cattle", ["=cow", "cattle", "goat", "গরু", "ছাগল"]], ["poultry", ["chicken", "duck", "poultry", "মুরগি", "হাঁস"]], ["fish", ["=fish", "shrimp", "মাছ", "চিংড়ি"]]];
 const SIGN_WORDS: Record<string, string[]> = {
-  holes: ["hole", "bored", "eaten", "chewed", "ছিদ্র", "ফুটো", "ফুটা", "chidro", "futa"], worms: ["worm", "caterpillar", "larva", "grub", "maggot", "কীড়া", "কিড়া", "লেদা", "poka", "পোকা", "শুঁয়া"],
-  tipwilt: ["drooping", "tips droop", "shoots droop", "tips wilt", "shoots wilt", "ডগা ঢল", "ডগা শুক", "ডগা নুয়ে"], wilt: ["wilt", "collapse", "falling over", "ঢলে", "নেতিয়ে", "dhole"],
+  holes: ["hole", "bored", "eaten", "eating", "chewed", "খেয়ে ফেল", "কেটে ফেল", "kheye felche", "ছিদ্র", "ফুটো", "ফুটা", "chidro", "futa"], worms: ["worm", "caterpillar", "larva", "grub", "maggot", "কীড়া", "কিড়া", "লেদা", "poka", "পোকা", "শুঁয়া"],
+  tipwilt: ["drooping", "tips droop", "shoots droop", "tips wilt", "shoots wilt", "ডগা ঢল", "ডগা শুক", "ডগা নুয়ে"], wilt: ["wilt", "collapse", "suddenly die", "suddenly dying", "suddenly dead", "die suddenly", "dying suddenly", "হঠাৎ মর", "হঠাৎ শুক", "falling over", "ঢলে", "নেতিয়ে", "dhole"],
   spots: ["spot", "patch", "mark", "lesion", "দাগ", "dag", "ছোপ"], wet: ["wet", "water-soaked", "watery", "slimy", "dark patch", "black patch", "ভেজা", "কালচে", "কালো দাগ"], rot: ["rot", "rotting", "rotten", "smell", "পচ", "poche", "poch", "গন্ধ"],
-  yellow: ["yellow", "pale", "হলুদ", "holud", "হলদে", "ফ্যাকাশে"], curl: ["curl", "crinkl", "twisted", "folded", "কোঁকড়", "কুঁকড়", "কোকড়", "kokra"], tiny: ["tiny insect", "small insect", "tiny bug", "small bug", "white fl", "whitefl", "thrips", "aphid", "ছোট পোকা", "সাদা মাছি", "জাব", "=bugs", "insects"],
+  yellow: ["yellow", "pale", "হলুদ", "holud", "হলদে", "ফ্যাকাশে"], curl: ["curl", "crinkl", "twisted", "fold", "kukr", "kokr", "মুড়িয়ে", "কোঁকড়", "কুঁকড়", "কোকড়", "kokra"], tiny: ["tiny insect", "small insect", "tiny bug", "small bug", "white fl", "whitefl", "thrips", "aphid", "ছোট পোকা", "সাদা মাছি", "জাব", "=bugs", "insects"],
   hopper: ["hopper", "planthopper", "ফড়িং", "foring", "কারেন্ট পোকা", "current poka"], dry: ["dry", "drying", "dried", "brown", "burnt", "burned", "scorch", "শুক", "পুড়ে", "বাদামি", "shukiye", "shukay", "cracked"], dead: ["dead heart", "dead centre", "dead center", "white head", "মরা ডগা", "ডগা মরা", "মরা ডিগ", "সাদা শীষ"],
   stunt: ["stunted", "slow growth", "not growing", "small plants", "বাড়ছে না", "বাড়ে না", "barche na"], sticky: ["sticky", "আঠা", "honeydew"], purple: ["purple", "বেগুনি"],
 };
 const NAMED: [string, string[]][] = [["KP-02", ["blast", "ব্লাস্ট"]], ["KP-03", ["blight", "মড়ক", "morok"]], ["KP-04", ["planthopper", "কারেন্ট পোকা", "গাছফড়িং"]], ["KP-05", ["stem borer", "মাজরা", "majra"]], ["KP-01", ["fruit borer", "shoot borer"]], ["KP-10", ["armyworm", "আর্মিওয়ার্ম"]], ["KP-08", ["purple blotch"]], ["KP-11", ["aphid", "জাব পোকা"]], ["KP-12", ["bacterial wilt"]]];
-const TROUBLE = ["problem", "disease", "sick", "dying", "damage", "infect", "attack", "insect", "pest", "রোগ", "সমস্যা", "মরে", "নষ্ট", "আক্রমণ", "rog", "somossa", "noshto"];
-const SELL = ["sell", "=sale", "selling", "buyer", "price", "market", "=haat", "বিক্রি", "বেচ", "ক্রেতা", "=দাম", "দামে", "বাজার", "হাটে", "bikri", "bechte", "bechbo", "=dam"];
-const PLANT = ["what to plant", "what should i plant", "should i plant", "want to plant", "can i plant", "to plant", "what to grow", "want to grow", "should i grow", "can i grow", "to grow", "which crop", "what crop", "best crop", "next crop", "next season", "=sow", "sowing", "কী চাষ", "কি চাষ", "কোন ফসল", "চাষ কর", "লাগাব", "লাগাতে", "বুনব", "বুনতে", "রোপণ কর", "chash", "lagabo", "bunbo", "kon foshol"];
+const TROUBLE = ["problem", "fall off", "falling", "dropping", "ঝরে", "jhore", "mara ja", "more ja", "unhealthy", "what is wrong", "dead", "disease", "sick", "dying", "damage", "infect", "attack", "insect", "pest", "রোগ", "সমস্যা", "মরে", "নষ্ট", "আক্রমণ", "rog", "somossa", "noshto"];
+const SELL = ["sell", "will buy", "who buys", "can i get for", "কত পাব", "kothay bech", "=sale", "selling", "buyer", "price", "market", "=haat", "বিক্রি", "বেচ", "ক্রেতা", "=দাম", "দামে", "বাজার", "হাটে", "bikri", "bechte", "bechbo", "=dam"];
+const PLANT = ["what to plant", "empty land", "land is empty", "fallow", "জমি খালি", "খালি জমি", "jomi khali", "khali jomi", "what should i plant", "should i plant", "want to plant", "can i plant", "to plant", "what to grow", "want to grow", "should i grow", "can i grow", "to grow", "which crop", "what crop", "best crop", "next crop", "next season", "=sow", "sowing", "কী চাষ", "কি চাষ", "কোন ফসল", "চাষ কর", "লাগাব", "লাগাতে", "বুনব", "বুনতে", "রোপণ কর", "chash", "lagabo", "bunbo", "kon foshol"];
 const LOAN = ["loan", "borrow", "credit", "lend", "need money", "need cash", "ঋণ", "লোন", "ধার", "কর্জ", "টাকা দরকার", "টাকা লাগবে", "=rin", "taka dorkar", "taka lagbe"];
 const NOCHEM = ["chemical", "spray", "pesticide", "poison", "medicine", "বিষ", "কীটনাশক", "স্প্রে", "ওষুধ", "রাসায়নিক", "bish"];
 const DANGER = /\b(drank|swallowed|vomit\w*|unconscious|suicid\w*|kill (myself|himself|herself)|want to die|fainted|cannot breathe|cant breathe|convuls\w*|dizzy)\b|বিষ খেয়ে|বিষ খাই|বমি|অজ্ঞান|আত্মহত্যা|মরে যেতে চাই|শ্বাসকষ্ট|মাথা ঘুর|bish khe/;
@@ -114,6 +115,7 @@ export function listener(raw: string): ListenerOut {
   const chem = find(x, NOCHEM);
   let need: Need | null = null;
   if (signs.length || named) need = "problem"; else if (loan.hit) need = "loan"; else if (plant.hit) need = "plant"; else if (sell.hit) need = "sell"; else if (trouble) need = "problem";
+  if (need === "sell" && chem.hit) flags.push({ level: "block", rule: "KR-01", t: t("You mentioned a spray. Do not sell until the waiting days on the label are over. An officer checks this first.", "আপনি স্প্রের কথা বলেছেন। মোড়কে লেখা অপেক্ষার দিন শেষ হওয়ার আগে বিক্রি করবেন না। কর্মকর্তা আগে দেখবেন।") });
   if (need === "problem" && loan.hit) flags.push({ level: "info", rule: "KR-05", t: t("You asked about two things. We looked at the sick crop first. Ask about the loan next.", "আপনি দুটি বিষয় বলেছেন। আগে অসুস্থ ফসল দেখেছি। এরপর ঋণের কথা জিজ্ঞাসা করুন।") });
 
   const pick = (re: RegExp) => { const m = x.match(re); return m ? { n: parseFloat(m[1]), u: m[2] ?? "", i: m.index ?? 0, len: m[0].length } : null; };
@@ -134,6 +136,8 @@ export function listener(raw: string): ListenerOut {
     const f = /^(k|thousand|হাজার|hajar|hazar)$/.test(m[3] ?? "") ? 1000 : m[3] ? 100000 : 1; money = Math.round(+m[2] * f);
     if (!(money > 0 && money <= 5000000)) { money = null; bad(t("amount of money", "টাকার পরিমাণ")); } break;
   }
+  if (need === "loan" && money === null && !flags.some((q) => q.level === "warn")) { const m = x.match(/(?:^| )(\d{4,7})(?= |$)/); if (m && +m[1] <= 5000000) money = +m[1]; }
+  if (!need && found.length && qtyKg) need = "sell";
   const mo = MONTHS.find(([, a]) => find(x, a).hit)?.[0] ?? (/next month|আগামী মাস/.test(x) ? -1 : null);
   const few = /\b(few|some|little|one or two|starting|a couple)\b|কয়েক|অল্প|কিছু/.test(x), many = /\b(all|whole|many|most|everywhere|every|entire|spreading|fast)\b|সব|পুরো|অনেক|ছড়া|দ্রুত/.test(x);
   if (found.length > 1 && need !== "plant") flags.push({ level: "warn", rule: "KR-05", t: t(`You named more than one crop. This answer is for ${crop(found[0]).name.en.toLowerCase()}.`, `আপনি একাধিক ফসলের নাম বলেছেন। এই উত্তর ${crop(found[0]).name.bn}-এর জন্য।`) });
@@ -154,6 +158,7 @@ export function book(f: Fields, named: string | null): BookOut {
       const hits = p.signs.filter((s) => f.signs.includes(s)).length;
       let match = f.signs.length ? (hits / f.signs.length) * 0.6 + (hits / Math.min(3, p.signs.length)) * 0.4 : 0;
       if (hits && p.crops !== "any") match += 0.08;
+      if (f.signs.includes(p.signs[0])) match += 0.06;
       if (p.id === named) match = 1;
       return { p, match: Math.min(1, match) };
     }).filter((r) => r.match > 0.15).sort((a, b) => b.match - a.match).slice(0, 3);
@@ -197,7 +202,7 @@ export function weigher(f: Fields, b: BookOut, ctx: Ctx, land: number, kg: numbe
       const chem = x.kind === "chemical", blocked = ctx.rules.blockUnsafe && f.days !== null && x.waitDays > f.days;
       return { chem, money: (net - base) / (best - base), safety: chem ? 0.3 : 1, speed: 1 - x.waitDays / 21, ease: 1 - cost / Math.max(...list.map((l) => l.cost)) * 0.7,
         o: { id: "O-" + x.id, ref: x.id, kind: x.kind, title: x.name, how: x.how, net, cost, wait: x.waitDays, cites: [p.id, x.id, c.kb],
-          blocked: blocked ? t(`Not safe to sell in ${f.days} day(s). This spray needs ${x.waitDays} days before harvest.`, `${bnDigits(String(f.days))} দিনে বিক্রি নিরাপদ নয়। এই স্প্রের পর ${bnDigits(String(x.waitDays))} দিন অপেক্ষা লাগে।`) : undefined,
+          blocked: blocked ? t(`Not safe to sell in ${dy(f.days)}. This spray needs ${x.waitDays} days before harvest.`, `${bnDigits(String(f.days))} দিনে বিক্রি নিরাপদ নয়। এই স্প্রের পর ${bnDigits(String(x.waitDays))} দিন অপেক্ষা লাগে।`) : undefined,
           lines: [{ t: t("Crop value if nothing goes wrong", "ক্ষতি না হলে ফসলের দাম"), tk: r10(value) }, { t: t("Crop you may still lose", "তবু যা নষ্ট হতে পারে"), tk: -r10(value * loss * (1 - x.effect)) }, { t: t("Cost of this step", "এই কাজের খরচ"), tk: -cost }] },
         words: { money: t(`Saves about ${tk(net - base).en} compared with doing nothing`, `কিছু না করার চেয়ে প্রায় ${tk(net - base).bn} বাঁচায়`), safety: chem ? t("Needs a mask, gloves and care", "মাস্ক, গ্লাভস ও সাবধানতা লাগে") : t("No spray, safer for family and buyers", "স্প্রে নেই, পরিবার ও ক্রেতার জন্য নিরাপদ"), speed: x.waitDays ? t(`${x.waitDays} days to wait before selling`, `বিক্রির আগে ${bnDigits(String(x.waitDays))} দিন অপেক্ষা`) : t("You can sell without waiting", "অপেক্ষা ছাড়াই বিক্রি করা যায়"), ease: t(`Costs ${tk(cost).en}`, `খরচ ${tk(cost).bn}`) } };
     });
@@ -216,7 +221,7 @@ export function weigher(f: Fields, b: BookOut, ctx: Ctx, land: number, kg: numbe
       kmv: x.kmv, money: (net - worst) / (best - worst || 1), safety: (x.trust - 70) / 28, speed: 1 - x.pay / 8, ease: x.hauls ? 1 - x.kmv / 300 : 1,
       o: { id: "O-" + x.id, ref: x.id, kind: x.buyer ? "buyer" : "market", title: x.name, how: x.buyer ? (x.hauls ? t(`You take the crop there, about ${x.kmv} km.`, `আপনাকে পৌঁছে দিতে হবে, প্রায় ${bnDigits(String(x.kmv))} কিমি।`) : t("The buyer collects from your farm.", "ক্রেতা খামার থেকে নিয়ে যাবেন।")) : t(`Take it to the market, about ${x.kmv} km.`, `বাজারে নিয়ে যান, প্রায় ${bnDigits(String(x.kmv))} কিমি।`), net, cost: hl + fee + spoil, wait: x.pay, blocked: x.block, buyerId: x.buyer, price: x.price, cites: [x.id, c.kb],
         lines: [{ t: t(`${N(kg).en} kg at Tk ${x.price}`, `${N(kg).bn} কেজি, দর ৳${bnDigits(String(x.price))}`), tk: gross }, { t: t("Transport", "পরিবহন"), tk: -hl }, { t: t("Crop spoiled on the way", "পথে নষ্ট"), tk: -spoil }, { t: t("Market fee", "বাজার ফি"), tk: -fee }] },
-      words: { money: t(`${tk(net - gate).en} ${net >= gate ? "more" : "less"} than the farm-gate trader`, `বাড়ির ফড়িয়ার চেয়ে ${tk(Math.abs(net - gate)).bn} ${net >= gate ? "বেশি" : "কম"}`), safety: x.buyer ? t(`Paid on time in ${x.trust}% of demo deals`, `ডেমো লেনদেনের ${bnDigits(String(x.trust))}% সময়মতো টাকা দিয়েছে`) : t("Cash in hand, but the price can move", "নগদ টাকা, তবে দর বদলাতে পারে"), speed: x.pay ? t(`Money in ${x.pay} day(s)`, `${bnDigits(String(x.pay))} দিনে টাকা`) : t("Money the same day", "সেদিনই টাকা"), ease: x.hauls ? t(`${x.kmv} km to travel`, `${bnDigits(String(x.kmv))} কিমি যেতে হবে`) : t("Collected from your farm", "খামার থেকে নিয়ে যায়") },
+      words: { money: t(`${tk(net - gate).en} ${net >= gate ? "more" : "less"} than the farm-gate trader`, `বাড়ির ফড়িয়ার চেয়ে ${tk(Math.abs(net - gate)).bn} ${net >= gate ? "বেশি" : "কম"}`), safety: x.buyer ? t(`Paid on time in ${x.trust}% of demo deals`, `ডেমো লেনদেনের ${bnDigits(String(x.trust))}% সময়মতো টাকা দিয়েছে`) : t("Cash in hand, but the price can move", "নগদ টাকা, তবে দর বদলাতে পারে"), speed: x.pay ? t(`Money in ${dy(x.pay)}`, `${bnDigits(String(x.pay))} দিনে টাকা`) : t("Money the same day", "সেদিনই টাকা"), ease: x.hauls ? t(`${x.kmv} km to travel`, `${bnDigits(String(x.kmv))} কিমি যেতে হবে`) : t("Collected from your farm", "খামার থেকে নিয়ে যায়") },
     }));
     return { options: rank(raws, ctx, f).slice(0, 8), baseline: { title: t("Sell to the farm-gate trader", "বাড়িতে ফড়িয়ার কাছে বেচলে"), net: gate } };
   }
@@ -308,7 +313,7 @@ export function run(raw: string, ctx: Ctx): Result {
   let from = f.district ?? "";
   if (from) say("district", t("District", "জেলা"), DISTRICTS[from].name, "text");
   else if (f.need === "sell") { if (P) { from = P.district; say("district", t("District", "জেলা"), DISTRICTS[from].name, "profile"); } else { from = "dhaka"; missing.push(t("District", "জেলা")); say("district", t("District", "জেলা"), DISTRICTS.dhaka.name, "assumed"); } }
-  if (f.days !== null) say("days", f.need === "loan" ? t("Needed in", "দরকার") : t("Sell in", "বিক্রি"), t(`${f.days} day(s)`, `${bnDigits(String(f.days))} দিনে`), "text");
+  if (f.days !== null) say("days", f.need === "loan" ? t("Needed in", "দরকার") : t("Sell in", "বিক্রি"), t(`${dy(f.days)}`, `${bnDigits(String(f.days))} দিনে`), "text");
   if (f.money) say("money", t("Money", "টাকা"), tk(f.money), "text");
   if (f.month && f.month > 0) say("month", t("Month", "মাস"), MONTH_NAMES[f.month - 1], "text");
   if (f.noChem) say("nochem", t("Wish", "ইচ্ছা"), t("No spray", "স্প্রে ছাড়া"), "text");
@@ -333,7 +338,7 @@ export function run(raw: string, ctx: Ctx): Result {
   return {
     outcome: "ok", fields: f, heard, missing, options, baseline, flags: g.flags, confidence: g.confidence,
     diagnosis: b.problems.map((p) => ({ id: p.p.id, name: p.p.name, about: p.p.about, match: Math.round(p.match * 100) })),
-    steps: [s1, s2, { id: "weigher", input: b.ids.join(","), output: t(`Weighed ${options.length} choices`, `${bnDigits(String(options.length))}টি পথ মেপেছি`) }, { id: "guard", input: options.map((o) => o.ref).join(","), output: g.flags.some((x) => x.level === "block") ? t("Held for an officer", "কর্মকর্তার জন্য থামানো") : options.length - usable.length ? t(`Locked ${options.length - usable.length} choice(s)`, `${bnDigits(String(options.length - usable.length))}টি পথ বন্ধ করেছি`) : t("No danger found", "বিপদ পাইনি") }],
+    steps: [s1, s2, { id: "weigher", input: b.ids.join(","), output: t(`Weighed ${options.length} choices`, `${bnDigits(String(options.length))}টি পথ মেপেছি`) }, { id: "guard", input: options.map((o) => o.ref).join(","), output: g.flags.some((x) => x.level === "block") ? t("Held for an officer", "কর্মকর্তার জন্য থামানো") : options.length - usable.length ? t(`Locked ${options.length - usable.length === 1 ? "1 choice" : options.length - usable.length + " choices"}`, `${bnDigits(String(options.length - usable.length))}টি পথ বন্ধ করেছি`) : t("No danger found", "বিপদ পাইনি") }],
     message: usable.length ? t("Here is what leaves the most in your hand.", "যেভাবে হাতে সবচেয়ে বেশি থাকে, দেখুন।") : t("Every choice is locked right now. See why, or change your details.", "এখন সব পথ বন্ধ। কারণ দেখুন বা তথ্য বদলান।"),
   };
 }
