@@ -1,0 +1,32 @@
+export const MUST: [string, string, string, string][] = [
+  ["1", "Haat scale: ask in plain words, get choices weighed in taka (signature)", "/app", "Problems 1, 3, 5"], ["2", "Crop problem diagnosis with waiting-day lock", "/app?ask=My%20potato%20leaves%20have%20dark%20wet%20patches", "Problems 3, 5"], ["3", "Planting calendar and dated steps", "/app?tab=calendar", "Problem 2"],
+  ["4", "Cost and sales book with break-even price", "/app?tab=costs", "Problems 1, 4"], ["5", "Market prices after travel, fee and spoiling, with buyer matching", "/app?tab=prices", "Problems 1, 2"], ["6", "Loan readiness checklist and loan comparison", "/app?tab=loan", "Problem 4"],
+];
+export const SHOULD: [string, string, string, string][] = [
+  ["1", "Search and filters over requests, offers and knowledge", "/admin?tab=records", ""], ["2", "Notification centre for every role (bell in the header)", "/app", ""], ["3", "Numbers calculated from app data", "/admin?tab=numbers", ""], ["4", "Timeline of approved work", "/app?tab=calendar", ""],
+  ["5", "Message drafts that need your approval", "/app?tab=messages", ""], ["6", "Alerts with the reason shown", "/admin?tab=alerts", ""], ["7", "What-if sliders under every answer", "/app?ask=I%20want%20to%20sell%20400%20kg%20brinjal", ""], ["8", "CSV and JSON export, printable report", "/audit", ""],
+];
+export const CAN: [string, string, string, string][] = [
+  ["1", "Dadon calculator: the hidden cost of a trader's advance", "/app?tab=loan", "Live"], ["2", "Sell together with neighbours to reach a buyer's minimum", "/app?tab=prices", "Live"], ["3", "Read the answer aloud", "/app", "Live"], ["4", "Voice typing, where the browser supports it", "/app", "Live"],
+  ["5", "Farmers share prices, odd ones are checked", "/app?tab=prices", "Live"], ["6", "Save dates to a phone calendar file", "/app?tab=calendar", "Live"], ["7", "Printable farm summary for a lender", "/app?tab=loan", "Live"], ["8", "Photo of the sick plant", "", "Not built"],
+];
+export const DECISIONS: [string, string][] = [
+  ["Folder and project name", "The message left [PROJECT] open. The empty repository prepared for today, ztl-r3, was used for the folder, GitHub and Vercel."],
+  ["Country", "The challenge names none, so the product is set in Bangladesh, with sources from there."],
+  ["Three portals", "The challenge asks for farmers, extension officers and buyers. A buyer desk and /demo-buyer were added to the default two roles."],
+  ["No spray amounts", "A wrong dose can hurt people. The app names a treatment type and leaves the amount to the officer and the label."],
+  ["Taka in hand as the main measure", "Farmers compare money, not scores. The score is kept under “Why this?”."],
+  ["Demo values", "Prices, yields, costs and waiting days are plausible demo numbers, not official data. Market, buyer and lender names are fictional."],
+  ["Winter season", "Planting records cover September to February. For other months the app says “Not sure”."],
+  ["Emergency number", "999 is the national emergency number in Bangladesh. It is the only real contact in the app."],
+  ["Role by address", "Opening /admin, /buyer or /app puts the visitor in that role at once. This is a demo choice, not security."],
+  ["Bangla coverage", "Navigation, the workflow, buttons, forms, messages and errors are in Bangla. Long documents, slides and saved log reasons are in English with a Bangla summary where asked."],
+];
+export const LIMITS = ["The AI is simulated. It knows 8 crops and 13 problems, and it reads by word lists, so unusual wording can fail.", "It cannot see photos. A real diagnosis needs a person in the field.", "Data stays in one browser. A farmer and an officer on two phones cannot see each other's work yet.", "Demo prices do not follow real markets.", "Voice typing and Bangla speech depend on the browser and phone.", "No interviews were held. User needs come from the listed sources and are marked as assumptions where no source exists."];
+export const TESTS: [string, string][] = [
+  ["Reading 24 varied sentences in English, Bangla and Banglish", "Pass"], ["Empty, gibberish, unknown crop, wrong season", "Pass"], ["Danger to a person, in both languages", "Pass"], ["Spray locked when selling too soon", "Pass"], ["Demo farm not used when the text describes someone else", "Pass"],
+  ["Submit, duplicate, too long, empty", "Pass"], ["Approve, approve twice, reject, undo, override without a reason", "Pass"], ["Approval writes one log line, two notifications and tasks", "Pass"], ["Export, damaged storage, permanent delete", "Pass"],
+  ["Browser: English workflow at 1280 px, Bangla at 390 px", "Pass"], ["Browser: sale from farmer to officer to buyer to payment", "Pass"], ["Browser: error cases and own farm at 390 px", "Pass"], ["Tests with real farmers", "Not done"],
+];
+export const CYCLES: { at: string; score: [number, number, number, number]; weak: string; done: string }[] = [
+];

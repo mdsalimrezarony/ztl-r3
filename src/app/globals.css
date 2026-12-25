@@ -18,6 +18,7 @@
   --font-head: var(--font-baloo), var(--font-hind), system-ui, sans-serif;
 }
 
+@layer base {
 html { scroll-padding-top: 80px; }
 body { background: var(--color-mist); color: var(--color-ink); font-family: var(--font-sans); font-size: 17px; line-height: 1.55; }
 h1, h2, h3, .head { font-family: var(--font-head); line-height: 1.15; font-weight: 700; text-wrap: balance; }
@@ -27,6 +28,7 @@ h3 { font-size: 1.2rem; }
 a { text-underline-offset: 3px; }
 button, select, input, textarea { font: inherit; }
 button:not(:disabled), summary, select { cursor: pointer; }
+}
 :focus-visible { outline: 3px solid #1257a8; outline-offset: 2px; border-radius: 4px; }
 .tnum { font-variant-numeric: tabular-nums; }
 .noscroll::-webkit-scrollbar { display: none; }

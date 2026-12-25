@@ -35,7 +35,7 @@ function Queue({ rid }: { rid?: string | null }) {
   return (
     <>
       {hot.length > 0 && <div role="status" className="mb-5 border-l-6 border-chilli bg-chilli2 px-4 py-2"><strong className="text-chilli">{L(`${hot.length} need attention first: `, `${n(hot.length)}টি আগে দেখা দরকার: `)}</strong>{hot.map((r) => <button key={r.id} onClick={() => setPick(r.id)} className="mr-3 min-h-11 font-semibold text-chilli underline">{r.id} {r.status === "on_hold" ? L("(held)", "(থামানো)") : L("(spreads fast)", "(দ্রুত ছড়ায়)")}</button>)}</div>}
-      <div className="grid gap-6 lg:grid-cols-[19rem_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[15.5rem_minmax(0,1fr)]">
         <div className="order-2 lg:order-1">
           <div className="flex items-center justify-between"><h2 className="text-lg">{all ? L("All requests", "সব অনুরোধ") : L("Open requests", "খোলা অনুরোধ")}</h2><button className="min-h-11 text-[15px] font-semibold text-brinjal underline" onClick={() => setAll(!all)}>{all ? L("Open only", "শুধু খোলা") : L("Show all", "সব দেখান")}</button></div>
           <ul className="divide-y divide-line border-y border-line bg-white">{list.map((r) => <li key={r.id}><button onClick={() => { setPick(r.id); scrollTo({ top: 0, behavior: "smooth" }); }} aria-current={cur.id === r.id} className={`block w-full px-3 py-2.5 text-left ${cur.id === r.id ? "border-l-6 border-brinjal bg-mist" : "border-l-6 border-transparent hover:bg-mist"}`}><span className="flex justify-between gap-2"><strong>{X(user(s, r.userId)?.name ?? { en: "Farmer", bn: "কৃষক" })}</strong><span className="text-[14px] text-soft">{day(r.createdAt)}</span></span><span className="block truncate text-[15px]">{r.text}</span><Tag status={r.status} /></button></li>)}</ul>
@@ -55,7 +55,7 @@ function Detail({ r }: { r: Req }) {
     <div className="border-t-4 border-brinjal bg-white p-4">
       {o && <p className="mb-2">{changed ? L("You are changing the choice to ", "আপনি পছন্দ বদলাচ্ছেন: ") : L("Farmer chose ", "কৃষক বেছেছেন: ")}<strong>{X(o.title)}</strong></p>}
       <Field label={L("Note to the farmer", "কৃষকের জন্য কথা")} hint={changed || r.status === "on_hold" ? L("Needed here: say why, in 10 letters or more.", "এখানে দরকার: কেন, অন্তত ১০ অক্ষরে লিখুন।") : L("Optional when you agree. Needed to reject or ask.", "একমত হলে না লিখলেও চলে। বাতিল বা প্রশ্নে লাগবে।")} error={err}>{(p) => <textarea {...p} rows={2} maxLength={400} value={note} onChange={(e) => { setNote(e.target.value); setErr(""); }} />}</Field>
-      <div className="mt-3 flex flex-wrap gap-2"><Btn t="go" className="min-h-12 px-6 text-lg" onClick={() => go("approve")}>{!r.result.options.length ? L("Send my advice", "আমার পরামর্শ পাঠান") : changed ? L("Change and approve", "বদলে অনুমোদন দিন") : L("Approve", "অনুমোদন দিন")}</Btn><Btn t="plain" onClick={() => go("ask")}>{L("Ask a question", "প্রশ্ন করুন")}</Btn><Btn t="danger" onClick={() => go("reject")}>{L("Reject", "বাতিল করুন")}</Btn></div>
+      <div className="mt-3 flex flex-wrap gap-2"><Btn t="go" className="min-h-12 w-full px-6 text-lg" onClick={() => go("approve")}>{!r.result.options.length ? L("Send my advice", "আমার পরামর্শ পাঠান") : changed ? L("Change and approve", "বদলে অনুমোদন দিন") : L("Approve", "অনুমোদন দিন")}</Btn><Btn t="plain" onClick={() => go("ask")}>{L("Ask a question", "প্রশ্ন করুন")}</Btn><Btn t="danger" onClick={() => go("reject")}>{L("Reject", "বাতিল করুন")}</Btn></div>
     </div>) : (
     <div className="border-t-4 border-line bg-white p-4"><p className="text-lg"><Tag status={r.status} /> {r.decidedBy && <span>{L("by ", "")}{X(user(s, r.decidedBy)!.name)}, {day(r.updatedAt, true)}</span>}</p>{r.note && <p className="mt-1">“{r.note}”</p>}{chosen(r) && <p className="mt-1">{L("Choice: ", "পছন্দ: ")}<strong>{X(chosen(r)!.title)}</strong></p>}{["approved", "rejected"].includes(r.status) && <Btn t="plain" className="mt-3" onClick={() => act((x, now) => undo(x, r.id, now))}>{L("Undo this decision", "এই সিদ্ধান্ত ফেরান")}</Btn>}</div>);
   return (
@@ -65,8 +65,10 @@ function Detail({ r }: { r: Req }) {
       {r.result.diagnosis[0] && <p className="text-lg">{L("Looks like ", "মনে হচ্ছে ")}<strong>{X(r.result.diagnosis[0].name)}</strong></p>}
       <p className="flex flex-wrap items-center gap-3"><Sure v={r.result.confidence} /><Demo /></p>
       <Flags res={r.result} />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1fr)_18.5rem]"><div className="min-w-0">
       {r.result.options.length ? <div><p className="mb-1 font-semibold">{L("Ranked choices", "সাজানো পথ")}{r.result.baseline && <span className="font-normal text-soft">. {X(r.result.baseline.title)}: {tk(Math.abs(r.result.baseline.net))}</span>}</p><OptionList res={r.result} need={r.need} picked={opt} onPick={can ? setOpt : undefined} name={"o" + r.id} allowLocked={can} /></div> : <p className="border-l-6 border-mustard bg-mustard2 p-3">{X(r.result.message)}</p>}
-      <div className="lg:sticky lg:bottom-0 lg:shadow-[0_-6px_16px_rgb(0_0_0/.08)]"><Bar /></div>
+      </div>
+      <div className="self-start lg:sticky lg:top-20">{Bar()}</div></div>
     </article>
   );
 }
